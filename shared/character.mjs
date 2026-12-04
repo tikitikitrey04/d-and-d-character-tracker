@@ -93,14 +93,14 @@ export function blankCharacter() {
     xp: 0,
   };
 }
-export function validateCharacter(c) {
+export function validateCharacter(c, allowedClasses = classes) {
   const int = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
   const str = (v, max = 200) => typeof v === "string" && v.length <= max;
   if (
     !c ||
     !str(c.name, 80) ||
     !c.name.trim() ||
-    !classes.includes(c.class) ||
+    !allowedClasses.includes(c.class) ||
     !int(c.level, 1, 20)
   )
     return false;
@@ -172,7 +172,7 @@ export function validateCharacter(c) {
           i &&
           str(i.id, 80) &&
           str(i.name) &&
-          str(i.detail, key === "spells" ? 20000 : 2000),
+          str(i.detail, ["spells", "inventory"].includes(key) ? 20000 : 2000),
       )
     )
       return false;

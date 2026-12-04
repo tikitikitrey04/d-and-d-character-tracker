@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import express from "express";
 import { resolve } from "node:path";
+import { mkdirSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import { createApp } from "../server/app.mjs";
 
@@ -167,9 +168,10 @@ try {
     ),
     true,
   );
+  mkdirSync("artifacts", { recursive: true });
   await page
     .locator(".point-buy-table")
-    .screenshot({ path: "/tmp/character-keeper-wizard-point-buy.png" });
+    .screenshot({ path: "artifacts/character-keeper-wizard-point-buy.png" });
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM characters").get().n, 0);
   await dialog
     .getByRole("button", { name: "Create character", exact: true })

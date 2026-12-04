@@ -9,6 +9,7 @@ export default function BackgroundPicker({
   value,
   onChange,
   abilityScoresManaged = false,
+  suggestions,
 }) {
   const id = useId();
   const [custom, setCustom] = useState(false);
@@ -42,6 +43,7 @@ export default function BackgroundPicker({
           <label htmlFor={`${id}-custom`}>Custom background name</label>
           <input
             id={`${id}-custom`}
+            list={suggestions}
             value={value}
             maxLength={200}
             placeholder="Enter a background from another source or homebrew"

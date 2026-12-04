@@ -1,6 +1,15 @@
 import React from "react";
+import { WikiAttribution } from "./Rules.jsx";
 
 export default function SpellAttribution() {
+  return (
+    <>
+      <WikiAttribution />
+      <LegacySpellAttribution />
+    </>
+  );
+}
+export function LegacySpellAttribution() {
   return (
     <p className="spell-attribution">
       This work includes material from the System Reference Document 5.2 (“SRD
@@ -17,7 +26,7 @@ export default function SpellAttribution() {
       >
         https://creativecommons.org/licenses/by/4.0/legalcode
       </a>
-      . Spell data provided through{" "}
+      . Previously bundled spell data was provided through{" "}
       <a href="https://open5e.com" target="_blank" rel="noreferrer">
         Open5e
       </a>
