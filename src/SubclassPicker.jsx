@@ -1,7 +1,7 @@
 import React, { useId, useState } from "react";
 import { subclassNames, subclassSummary } from "../shared/subclasses.mjs";
 
-export default function SubclassPicker({ character, onChange }) {
+export default function SubclassPicker({ character, onChange, suggestions }) {
   const id = useId();
   const summary = subclassSummary(character);
   const [custom, setCustom] = useState(false);
@@ -38,6 +38,7 @@ export default function SubclassPicker({ character, onChange }) {
           <label htmlFor={`${id}-custom`}>Custom subclass name</label>
           <input
             id={`${id}-custom`}
+            list={suggestions}
             value={character.subclass}
             maxLength={200}
             placeholder="Enter a subclass from another source or homebrew"

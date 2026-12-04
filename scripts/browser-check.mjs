@@ -1,10 +1,58 @@
-import { chromium } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
 import express from "express";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync } from "node:fs";
 import { createApp } from "../server/app.mjs";
 import { setAdmin } from "../server/audit.mjs";
+import spellFixture from "../src/data/spells-2024.json" with { type: "json" };
+import { weaponCatalog } from "../shared/weapon-catalog.mjs";
+import { spellDetails } from "../shared/spells.mjs";
+
+// Fixed fixtures keep browser checks deterministic and independent of wiki uptime.
+const fixtureSpells = spellFixture.spells.map((s) => ({
+  ...s,
+  url: `https://dnd2024.wikidot.com/spell:${s.key.replace("srd-2024_", "")}`,
+}));
+const wiki = {
+  snapshot: () => ({
+    source: "https://dnd2024.wikidot.com",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+    spells: fixtureSpells,
+    weapons: weaponCatalog,
+    entries: [
+      {
+        key: "species:human",
+        name: "Human",
+        category: "Species",
+        url: "https://dnd2024.wikidot.com/species:human",
+      },
+      {
+        key: "equipment:rope",
+        name: "Rope",
+        category: "Equipment",
+        url: "https://dnd2024.wikidot.com/equipment:rope",
+      },
+      {
+        key: "feat:alert",
+        name: "Alert",
+        category: "Feats",
+        url: "https://dnd2024.wikidot.com/feat:alert",
+      },
+    ],
+    status: { automatic: true, error: null },
+  }),
+  async page(url) {
+    const spell = fixtureSpells.find((s) => s.url === url);
+    return {
+      url,
+      detail: spell
+        ? spellDetails(spell)
+        : "Reference description from the wiki fixture.",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    };
+  },
+};
 
 async function saveCharacter(page) {
   const button = page.getByRole("button", {
@@ -19,6 +67,7 @@ async function saveCharacter(page) {
 const { app, db, audit } = createApp({
   databasePath: ":memory:",
   secureCookies: false,
+  wiki,
 });
 app.use(express.static(resolve("dist")));
 const server = app.listen(0, "127.0.0.1");
@@ -525,6 +574,9 @@ try {
   await picker
     .getByLabel("Available spell", { exact: true })
     .selectOption("srd-2024_light");
+  await expect(
+    picker.getByLabel("Spell description", { exact: true }),
+  ).toHaveValue(/Bright Light in a 20-foot radius/);
   assert.match(
     await picker.getByLabel("Spell description", { exact: true }).inputValue(),
     /Bright Light in a 20-foot radius/,
@@ -577,6 +629,9 @@ try {
   await picker
     .getByLabel("Available spell", { exact: true })
     .selectOption("srd-2024_fireball");
+  await expect(
+    picker.getByLabel("Spell description", { exact: true }),
+  ).toHaveValue(/8d6 Fire damage/);
   assert.match(
     await picker.getByLabel("Spell description", { exact: true }).inputValue(),
     /8d6 Fire damage/,
@@ -593,6 +648,9 @@ try {
   await picker
     .getByLabel("Available spell", { exact: true })
     .selectOption("srd-2024_wish");
+  await expect(
+    picker.getByLabel("Spell description", { exact: true }),
+  ).toHaveValue(/.{2000}/s);
   assert.ok(
     (await picker.getByLabel("Spell description", { exact: true }).inputValue())
       .length > 2000,
@@ -1429,6 +1487,44 @@ try {
     await page.getByPlaceholder("Our story begins…").inputValue(),
     exportNotes,
   );
+  await page.getByRole("button", { name: "Features", exact: true }).click();
+  await page
+    .getByLabel("Wiki entry", { exact: true })
+    .selectOption("feat:alert");
+  await expect(
+    page.getByLabel("Wiki description", { exact: true }),
+  ).toHaveValue(/Reference description from the wiki fixture/);
+  await page
+    .getByRole("button", { name: "Add to features", exact: true })
+    .click();
+  await expect(page.locator("textarea.journal-input")).toHaveValue(
+    /Alert\nReference description/,
+  );
+  await page.getByRole("button", { name: "Inventory", exact: true }).click();
+  await page
+    .getByLabel("Wiki entry", { exact: true })
+    .selectOption("equipment:rope");
+  await expect(
+    page.getByLabel("Wiki description", { exact: true }),
+  ).toHaveValue(/Reference description/);
+  await page
+    .getByRole("button", { name: "Add to equipment", exact: true })
+    .click();
+  await expect(page.locator(".records")).toContainText("Rope");
+  await saveCharacter(page);
+  const savedWikiCharacter = JSON.parse(
+    db
+      .prepare("SELECT data FROM characters WHERE data LIKE '%Mira Ashfall%'")
+      .get().data,
+  );
+  assert.match(savedWikiCharacter.features, /Alert\nReference description/);
+  assert.ok(
+    savedWikiCharacter.inventory.some(
+      (item) =>
+        item.name === "Rope" &&
+        item.detail.includes("Source: https://dnd2024.wikidot.com/"),
+    ),
+  );
   // Download the current sheet, then import a separate copy through the vault.
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export", exact: true }).click();
@@ -1460,22 +1556,14 @@ try {
     .waitFor();
   await page.reload();
   await page.getByRole("heading", { name: "My characters." }).waitFor();
-  assert.equal(
-    await page
-      .locator(".character-card")
-      .filter({ hasText: "Mira imported" })
-      .count(),
-    1,
-  );
-  assert.equal(
-    await page
-      .locator(".character-card")
-      .filter({
-        has: page.getByRole("heading", { name: "Mira Ashfall", exact: true }),
-      })
-      .count(),
-    1,
-  );
+  await expect(
+    page.locator(".character-card").filter({ hasText: "Mira imported" }),
+  ).toHaveCount(1);
+  await expect(
+    page.locator(".character-card").filter({
+      has: page.getByRole("heading", { name: "Mira Ashfall", exact: true }),
+    }),
+  ).toHaveCount(1);
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.getByRole("heading", { name: "An adventure awaits." }).waitFor();
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");

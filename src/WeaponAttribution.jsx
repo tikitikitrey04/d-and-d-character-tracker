@@ -1,5 +1,14 @@
 import React from "react";
+import { WikiAttribution } from "./Rules.jsx";
 export default function WeaponAttribution() {
+  return (
+    <>
+      <WikiAttribution />
+      <LegacyWeaponAttribution />
+    </>
+  );
+}
+export function LegacyWeaponAttribution() {
   return (
     <p className="spell-attribution">
       This work includes material from the System Reference Document 5.2.1 (“SRD

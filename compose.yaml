@@ -11,6 +11,7 @@ services:
       SECURE_COOKIES: "${SECURE_COOKIES:-false}"
       # Public browser origin when a tunnel/proxy serves HTTPS.
       PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:-}"
+      WIKI_AUTO_UPDATE: "${WIKI_AUTO_UPDATE:-true}"
     volumes:
       - keeper-data:/app/data
     restart: unless-stopped
