@@ -11,6 +11,8 @@ services:
       SECURE_COOKIES: "${SECURE_COOKIES:-false}"
       # Public browser origin when a tunnel/proxy serves HTTPS.
       PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:-}"
+      RESEND_API_KEY: "${RESEND_API_KEY:-}"
+      EMAIL_FROM: "${EMAIL_FROM:-}"
     volumes:
       - keeper-data:/app/data
     restart: unless-stopped

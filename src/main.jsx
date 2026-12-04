@@ -1,3 +1,4 @@
+import Recovery from "./Recovery.jsx";
 import RecordEditor from "./RecordEditor.jsx";
 import PointBuy from "./PointBuy.jsx";
 import { pointBuyResult } from "../shared/point-buy.mjs";
@@ -222,9 +223,23 @@ function Brand() {
   );
 }
 function Auth({ onLogin }) {
+  const [recovery, setRecovery] = useState(() =>
+    location.hash.startsWith("#reset=") ? location.hash.slice(7) : null,
+  );
   const [mode, setMode] = useState("register"),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  if (recovery !== null)
+    return (
+      <Recovery
+        token={recovery}
+        onBack={() => {
+          history.replaceState(null, "", location.pathname + location.search);
+          setRecovery(null);
+          setMode("login");
+        }}
+      />
+    );
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
@@ -358,6 +373,9 @@ function Auth({ onLogin }) {
               <ChevronRight size={17} />
             </button>
           </form>
+          <button type="button" onClick={() => setRecovery("")}>
+            Forgot password?
+          </button>
           <p className="auth-note">
             <Shield size={14} /> Private sheets. Saved progress. More time for
             adventure.
@@ -1924,6 +1942,16 @@ function App() {
       setError(e.message);
     }
   }
+  if (location.hash.startsWith("#reset="))
+    return (
+      <Recovery
+        token={location.hash.slice(7)}
+        onBack={() => {
+          history.replaceState(null, "", location.pathname + location.search);
+          location.reload();
+        }}
+      />
+    );
   if (loading)
     return (
       <div className="loading">
