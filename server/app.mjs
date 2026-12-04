@@ -7,19 +7,24 @@ import {
   createHash,
 } from "node:crypto";
 import { promisify } from "node:util";
-import { validateCharacter } from "../shared/character.mjs";
+import {
+  validateCharacter,
+  classes as defaultClasses,
+} from "../shared/character.mjs";
 import { normalizeCharacterSlots } from "../shared/slots.mjs";
 import { preparationIncreaseError } from "../shared/preparation.mjs";
 import { weaponChangeError } from "../shared/weapons.mjs";
 import { secureCookiesFromEnv } from "./config.mjs";
 import { initializeAudit } from "./audit.mjs";
 import { registerBugRoutes } from "./bugs.mjs";
+import { createWikiStore, registerWikiRoutes } from "./wiki.mjs";
 const scrypt = promisify(scryptCallback);
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 export function createApp({
   databasePath = "data/keeper.sqlite",
   secureCookies = secureCookiesFromEnv(),
   publicOrigin = process.env.PUBLIC_ORIGIN || "",
+  wiki = createWikiStore(),
 } = {}) {
   const db = new DatabaseSync(databasePath);
   db.exec(
@@ -44,6 +49,8 @@ export function createApp({
       if (route === "/api/admin/logs" && res.statusCode < 400) return;
       const events = {
         "GET /api/me": "session.checked",
+        "GET /api/rules": "rules.catalog",
+        "GET /api/rules/page": "rules.reference",
         "POST /api/account/password": "account.password.changed",
         "POST /api/logout": "auth.logout",
         "GET /api/characters": "characters.listed",
@@ -218,6 +225,7 @@ export function createApp({
       next(e);
     }
   });
+  registerWikiRoutes(app, wiki);
   app.use("/api", (req, res, next) => {
     const token = req.headers.cookie
       ?.split(";")
@@ -406,7 +414,17 @@ export function createApp({
     });
   }
   app.post("/api/characters", (req, res) => {
-    if (!validateCharacter(req.body))
+    if (
+      !validateCharacter(req.body, [
+        ...new Set([
+          ...wiki
+            .snapshot()
+            .entries.filter((e) => e.category === "Classes")
+            .map((e) => e.name),
+          ...defaultClasses,
+        ]),
+      ])
+    )
       return res.status(400).json({
         error:
           "Some character fields are invalid. Check the values and try again.",
@@ -428,7 +446,17 @@ export function createApp({
     res.status(201).json({ ...character, id, updated });
   });
   app.put("/api/characters/:id", (req, res) => {
-    if (!validateCharacter(req.body))
+    if (
+      !validateCharacter(req.body, [
+        ...new Set([
+          ...wiki
+            .snapshot()
+            .entries.filter((e) => e.category === "Classes")
+            .map((e) => e.name),
+          ...defaultClasses,
+        ]),
+      ])
+    )
       return res.status(400).json({
         error:
           "Some character fields are invalid. Check the values and try again.",
@@ -486,5 +514,5 @@ export function createApp({
     }
     next(err);
   });
-  return { app, db, audit };
+  return { app, db, audit, wiki };
 }

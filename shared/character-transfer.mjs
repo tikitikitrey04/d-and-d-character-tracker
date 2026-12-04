@@ -11,8 +11,8 @@ function sheetData(character) {
   );
 }
 
-export function exportCharacter(character) {
-  if (!validateCharacter(character))
+export function exportCharacter(character, allowedClasses) {
+  if (!validateCharacter(character, allowedClasses))
     throw new Error(
       "Some character fields are invalid. Check the sheet before exporting.",
     );
@@ -30,7 +30,7 @@ export function exportCharacter(character) {
   return json;
 }
 
-export function importCharacter(json) {
+export function importCharacter(json, allowedClasses) {
   if (new TextEncoder().encode(json).length > MAX_CHARACTER_FILE_BYTES)
     throw new Error("Choose a JSON file smaller than 5 MB.");
   let data;
@@ -45,7 +45,7 @@ export function importCharacter(json) {
     throw new Error(
       "Unsupported character file. Choose a Character Keeper version 1 export.",
     );
-  if (!validateCharacter(data.character))
+  if (!validateCharacter(data.character, allowedClasses))
     throw new Error(
       "This file contains invalid character data. Check the original sheet and export it again.",
     );

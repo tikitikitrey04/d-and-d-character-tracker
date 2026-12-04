@@ -2969,3 +2969,13 @@ textarea {
   -webkit-appearance: none;
   margin: 0;
 }
+.wiki-browser label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.wiki-browser textarea {
+  width: 100%;
+  margin-bottom: 12px;
+}

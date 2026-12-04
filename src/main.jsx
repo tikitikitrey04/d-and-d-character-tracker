@@ -34,7 +34,6 @@ import {
 } from "lucide-react";
 import {
   abilities,
-  classes,
   skills,
   blankCharacter,
   modifier,
@@ -52,6 +51,12 @@ import HowToUse from "./HowToUse.jsx";
 import CharacterArchive from "./CharacterArchive.jsx";
 import SubclassPicker from "./SubclassPicker.jsx";
 import useAutosave from "./useAutosave.jsx";
+import {
+  RulesProvider,
+  useRules,
+  RuleSuggestions,
+  WikiBrowser,
+} from "./Rules.jsx";
 import SpellSlots from "./SpellSlots.jsx";
 import OverviewSpells from "./OverviewSpells.jsx";
 import ThemeToggle, { ThemeProvider } from "./Theme.jsx";
@@ -76,8 +81,8 @@ import {
   MAX_CHARACTER_FILE_BYTES,
 } from "../shared/character-transfer.mjs";
 
-function downloadCharacter(character) {
-  const blob = new Blob([exportCharacter(character)], {
+function downloadCharacter(character, allowedClasses) {
+  const blob = new Blob([exportCharacter(character, allowedClasses)], {
     type: "application/json",
   });
   const url = URL.createObjectURL(blob);
@@ -376,6 +381,7 @@ function Auth({ onLogin }) {
   );
 }
 function Creator({ onClose, onCreate }) {
+  const { classes } = useRules();
   const modalRef = useRef(null);
   useEffect(() => {
     const previous = document.activeElement;
@@ -595,19 +601,27 @@ function Creator({ onClose, onCreate }) {
                   />
                   <Field
                     label="Species"
+                    list="creator-species"
                     value={draft.species}
                     onChange={(e) => set("species", e.target.value)}
                     maxLength={200}
                   />
                   <BackgroundPicker
                     value={draft.background}
+                    suggestions="creator-backgrounds"
                     abilityScoresManaged={abilityMethod === "point-buy"}
                     onChange={(value) => set("background", value)}
                   />
                 </div>
                 <SubclassPicker
                   character={draft}
+                  suggestions="creator-subclasses"
                   onChange={(value) => set("subclass", value)}
+                />
+                <RuleSuggestions
+                  id="creator-subclasses"
+                  category="Subclasses"
+                  className={draft.class}
                 />
                 <Field
                   label="Campaign (optional)"
@@ -996,7 +1010,7 @@ function RecordList({ title, items, onChange, type, addForm, character }) {
                 ? "Attack bonus, damage, range, and properties"
                 : "Description, effects, or a reminder…"
             }
-            maxLength={2000}
+            maxLength={type === "inventory" ? 20000 : 2000}
           />
           <button className="secondary small" disabled={items.length >= 200}>
             <Plus size={14} /> Add{" "}
@@ -1014,6 +1028,7 @@ function RecordList({ title, items, onChange, type, addForm, character }) {
   );
 }
 function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
+  const { classes } = useRules();
   const [c, setC] = useState(() => normalizeCharacterSlots(character)),
     [tab, setTab] = useState("Overview"),
     [actionBusy, setBusy] = useState(false),
@@ -1149,7 +1164,7 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
             onPDF={exportSheet}
             onJSON={() => {
               try {
-                downloadCharacter(c);
+                downloadCharacter(c, classes);
                 setError("");
               } catch (e) {
                 setError(e.message);
@@ -1623,6 +1638,17 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
               character={c}
               onChange={(patch) => setC((prev) => ({ ...prev, ...patch }))}
             />
+            <WikiBrowser
+              categories={["Equipment", "Magic items"]}
+              maxDetailLength={c.inventory.length >= 200 ? 0 : 20000}
+              addLabel="Add to equipment"
+              onAdd={(item) =>
+                set("inventory", [
+                  ...c.inventory,
+                  { ...item, quantity: 1, equipped: false },
+                ])
+              }
+            />
             <RecordList
               title="Equipment"
               type="inventory"
@@ -1666,6 +1692,7 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
                 </Field>
                 <SubclassPicker
                   character={c}
+                  suggestions="sheet-subclasses"
                   onChange={(value) => set("subclass", value)}
                 />
                 <NumberField
@@ -1677,6 +1704,7 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
                 />
                 <BackgroundPicker
                   value={c.background}
+                  suggestions="sheet-backgrounds"
                   onChange={(value) => set("background", value)}
                 />
                 {[
@@ -1691,6 +1719,7 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
                   <Field
                     key={key}
                     label={label}
+                    list={key === "species" ? "sheet-species" : undefined}
                     value={c[key]}
                     maxLength={200}
                     onChange={(e) => set(key, e.target.value)}
@@ -1713,6 +1742,32 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
                 />
               </Field>
             </section>
+            <RuleSuggestions
+              id="sheet-subclasses"
+              category="Subclasses"
+              className={c.class}
+            />
+            <RuleSuggestions id="sheet-species" category="Species" />
+            <RuleSuggestions id="sheet-backgrounds" category="Backgrounds" />
+            <WikiBrowser
+              categories={[
+                "Classes",
+                "Subclasses",
+                "Class options",
+                "Species",
+                "Backgrounds",
+                "Feats",
+                "Rules",
+              ]}
+              maxDetailLength={Math.max(0, 20000 - c.features.length - 203)}
+              addLabel="Add to features"
+              onAdd={(item) =>
+                set(
+                  "features",
+                  `${c.features}${c.features ? "\n\n" : ""}${item.name}\n${item.detail}`,
+                )
+              }
+            />
             <section className="panel">
               <h3>Features, feats & proficiencies</h3>
               <p className="helper">
@@ -1819,6 +1874,7 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
   );
 }
 function App() {
+  const { classes } = useRules();
   const [page, setPage] = useState("characters");
   const importInput = useRef(null);
   const [importing, setImporting] = useState(false);
@@ -1831,7 +1887,7 @@ function App() {
     try {
       if (file.size > MAX_CHARACTER_FILE_BYTES)
         throw new Error("Choose a JSON file smaller than 5 MB.");
-      await create(importCharacter(await file.text()));
+      await create(importCharacter(await file.text(), classes));
       setQuery("");
       setFilter("All classes");
     } catch (e) {
@@ -2082,13 +2138,13 @@ function App() {
         </div>
         <a
           className="sidebar-rules"
-          href="https://www.dndbeyond.com/sources/dnd/br-2024/creating-a-character"
+          href="https://dnd2024.wikidot.com/"
           target="_blank"
           rel="noreferrer"
         >
           <BookOpen size={17} />
           <span>
-            2024 free rules<small>A little guidance for the road ↗</small>
+            D&D 2024 wiki<small>A little guidance for the road ↗</small>
           </span>
         </a>
         <div className="sidebar-theme">
@@ -2214,6 +2270,14 @@ function App() {
                 </p>
               </div>
               <div className="top-actions">
+                <button
+                  className="secondary"
+                  aria-label="Character archive"
+                  onClick={() => setPage("archive")}
+                >
+                  <Archive size={17} /> Character archive{" "}
+                  <span className="count">{archivedCharacters.length}</span>
+                </button>
                 <input
                   ref={importInput}
                   type="file"
@@ -2379,6 +2443,10 @@ function App() {
 }
 createRoot(document.getElementById("root")).render(
   <ThemeProvider>
-    <App />
+    <RulesProvider>
+      <RuleSuggestions id="creator-species" category="Species" />
+      <RuleSuggestions id="creator-backgrounds" category="Backgrounds" />
+      <App />
+    </RulesProvider>
   </ThemeProvider>,
 );

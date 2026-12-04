@@ -106,7 +106,7 @@ export default function RecordEditor({ item, type, items, character, onSave }) {
         <textarea
           id={`${id}-detail`}
           rows={5}
-          maxLength={spell ? 20000 : 2000}
+          maxLength={20000}
           value={draft.detail}
           onChange={(e) => setDraft({ ...draft, detail: e.target.value })}
         />

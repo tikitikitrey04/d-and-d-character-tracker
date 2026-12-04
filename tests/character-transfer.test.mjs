@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { blankCharacter } from "../shared/character.mjs";
+import { blankCharacter, classes } from "../shared/character.mjs";
 import {
   exportCharacter,
   importCharacter,
@@ -30,6 +30,30 @@ test("character JSON round trips sheet data without account or archive metadata"
   const envelope = JSON.parse(json);
   envelope.character.id = "injected";
   assert.equal(importCharacter(JSON.stringify(envelope)).id, undefined);
+});
+
+test("wiki classes and full equipment descriptions survive JSON transfer with the current catalog", () => {
+  const character = {
+    ...blankCharacter(),
+    name: "Wiki character",
+    class: "Artificer",
+    inventory: [
+      {
+        id: "wiki-item",
+        name: "Reference",
+        detail: "x".repeat(20000),
+        quantity: 1,
+        equipped: false,
+      },
+    ],
+  };
+  const allowedClasses = [...classes, "Artificer"];
+  const json = exportCharacter(character, allowedClasses);
+  assert.deepEqual(importCharacter(json, allowedClasses), character);
+  assert.throws(() => exportCharacter(character), /invalid/);
+  assert.throws(() => importCharacter(json), /invalid/);
+  character.hp = -1;
+  assert.throws(() => exportCharacter(character, allowedClasses), /invalid/);
 });
 
 test("invalid, unsupported, oversized, and malformed sheets are rejected", () => {

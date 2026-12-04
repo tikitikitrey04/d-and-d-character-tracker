@@ -155,8 +155,8 @@ Reports persist in SQLite alongside accounts and characters; the database table 
 - Character creation, class/species/background details, levels, campaigns, search and class filters.
 - Ability modifiers, proficiency bonus, skill proficiency/expertise, saving throw proficiency, passive Perception, and d20 rolls.
 - HP, temporary HP absorption, damage/healing, AC, speed, conditions, Heroic Inspiration, and death save trackers.
-- Attacks, limited-use resources, a class/level-filtered 2024 SRD spell picker with automatic descriptions, spell preparation, automatic spell slots with a manual override, inventory/equipped items, quantities, gold, features, and a journal.
-- A 38-weapon SRD catalog, custom weapons, class-based proficiency, mastery allowances, equipment/hand counters, per-weapon overrides, and Overview attack controls with ammunition/thrown-stock/limited-use tracking.
+- Attacks, limited-use resources, a class/level-filtered Wikidot spell picker with automatic descriptions, spell preparation, automatic spell slots with a manual override, inventory/equipped items, quantities, gold, features, and a journal.
+- A Wikidot weapon catalog, custom weapons, class-based proficiency, mastery allowances, equipment/hand counters, per-weapon overrides, and Overview attack controls with ammunition/thrown-stock/limited-use tracking.
 - Explicit saves, unsaved-change prompts, visual PDF/print export, and character deletion.
 - Responsive desktop and mobile layouts.
 - Light/dark themes with a persistent browser preference and system-theme default. PDF exports remain light and printer-friendly.
@@ -171,11 +171,11 @@ Open a character and choose **Export → PDF**, then select **Save as PDF** in y
 
 ### Choose spells
 
-The Spells tab includes a bundled catalog of **339 SRD 5.2 spells**. The dropdown defaults to your character’s class and level. Search by name or filter by spell level, then choose a spell to fill in its school, casting time, range, components, duration, description, and higher-level effects. Click **Add spell**, then **Save character**. Descriptions can be edited before adding; duplicate names are blocked. Existing manually entered spells remain intact.
+The Spells tab uses the catalog imported from **D&D 2024 Wikidot**. The dropdown defaults to your character’s class and level. Search by name or filter by spell level, then choose a spell to load its full wiki description. Click **Add spell**, then **Save character**. Descriptions can be edited before adding; duplicate names are blocked. Existing spells remain intact. See the wiki synchronization section below for refresh and offline behavior.
 
 Full casters, Paladin/Ranger progression starting at level 1, Warlock Mystic Arcanum, Bard Magical Secrets from level 10, and Fighter/Rogue characters whose subclass is entered as **Eldritch Knight** or **Arcane Trickster** have default filters. Warlock level 6–9 spells use Mystic Arcanum rather than Pact Magic slots. Bard Magical Secrets broadens level 1+ choices, not cantrips. Choose **All spells (special access)** for spells granted by a feat, species, subclass, or other exception; this bypasses class/level filters, but does not exempt a spell from preparation or cantrip limits. Use **Custom spell** for homebrew or content outside the SRD. Spell slots are tracked separately and do not unlock spells in the default picker.
 
-The catalog is bundled and loaded only when opening Spells; no external API is required while playing. To refresh it during development, run `node scripts/update-spell-catalog.mjs` (requires internet access), review the changed data, and rerun tests. Attribution appears in the app and PDF exports; see [SPELL_DATA_LICENSE.md](SPELL_DATA_LICENSE.md).
+The server caches the wiki catalog and fetched descriptions. Uncached descriptions require internet access; saved spells remain usable offline. Catalog updates run daily or through `npm run update:wiki`. Source links appear with imported entries, and legacy SRD attribution remains in the app and PDF exports; [SPELL_DATA_LICENSE.md](SPELL_DATA_LICENSE.md) covers the earlier bundled snapshot.
 
 ### Automatic spell slots and overrides
 
@@ -195,7 +195,7 @@ Warlocks use their Pact Magic pool for ordinary spells. An unlocked Mystic Arcan
 
 ### Weapons, mastery, and attacks
 
-Open **Weapons** to search the bundled catalog of **38 weapons from the 2024 SRD 5.2.1**, grouped into Simple/Martial and Melee/Ranged categories. The picker defaults to base-class proficient weapons; uncheck the proficiency filter to see every weapon. Selection fills in damage, properties, range, weight, cost, and mastery information. Add the quantity and starting ammunition, optionally equip the weapon, then **Save character**. Owning multiple copies is supported. Use **Custom weapon** for homebrew or magic weapons, or edit an existing weapon’s name, dice, properties, ability, proficiency, magic bonus, and other attack/damage adjustments.
+Open **Weapons** to search the **D&D 2024 Wikidot weapon catalog**, grouped into Simple/Martial and Melee/Ranged categories. The picker defaults to base-class proficient weapons; uncheck the proficiency filter to see every weapon. Selection fills in damage, properties, range, weight, cost, and mastery information. Add the quantity and starting ammunition, optionally equip the weapon, then **Save character**. Owning multiple copies is supported. Use **Custom weapon** for homebrew or magic weapons, or edit an existing weapon’s name, dice, properties, ability, proficiency, magic bonus, and other attack/damage adjustments.
 
 The armory shows weapons owned, equipped entries, hands occupied, and mastered weapon kinds against their limits. Full-class proficiency, Rogue Finesse/Light and Monk Light weapon training are supported. Base mastery limits follow Barbarian, Fighter, Paladin, Ranger, and Rogue class/level progression; mastery counts distinct weapon kinds rather than duplicate copies. Barbarian mastery choices require melee weapons, and standard mastery choices require proficiency. Enable **Manual weapon limits** for grants or house rules, and use per-weapon proficiency/ability overrides for subclass or other features. Mastery details are reminders; their effects are resolved by the player.
 
@@ -205,7 +205,7 @@ Each equipped entry represents one held copy even when its quantity includes spa
 
 Ranged Ammunition attacks expend one tracked ammunition unit; throwing expends one owned copy. These resources are spent even on a miss. Optional limited weapon uses expend one use per attack. Buttons disable when stock, ammunition, uses, or hands are unavailable. Restock/recover ammunition and thrown weapons, or restore limited uses, in the weapon editor. **Save character** persists all changes, and PDF exports include weapon stats, equipment/mastery status, ammunition, and uses. General Inventory remains separate: existing manually entered weapons and attacks are preserved without automatic conversion or duplication.
 
-The app does not automate attack/action counts, range/target conditions, off-hand extra-attack damage, armor eligibility penalties, Monk Martial Arts, Rage, fighting styles other than Defense, mastery effects, or every feat/subclass exception. Set the appropriate ability/damage/proficiency/hand overrides and resolve these rules at the table. Property descriptions and weapon notes remain editable. Data sources and attribution appear in the app/PDF and in [WEAPON_DATA_LICENSE.md](WEAPON_DATA_LICENSE.md). No external API is called while using weapons.
+The app does not automate attack/action counts, range/target conditions, off-hand extra-attack damage, armor eligibility penalties, Monk Martial Arts, Rage, fighting styles other than Defense, mastery effects, or every feat/subclass exception. Set the appropriate ability/damage/proficiency/hand overrides and resolve these rules at the table. Property descriptions and weapon notes remain editable. Source links appear in the app/PDF; [WEAPON_DATA_LICENSE.md](WEAPON_DATA_LICENSE.md) covers the legacy SRD snapshot. Attacks use saved weapon data; background catalog updates contact Wikidot.
 
 For sheets saved before automatic slots existed, empty or already-standard maximums adopt automatic mode. Existing custom maximums are preserved in manual mode; turn off **Manual override** to adopt class defaults. No stored custom values are overwritten by merely opening a sheet.
 
@@ -229,7 +229,23 @@ Use **Custom / other source** for homebrew, older books, or other supplements. E
 
 ## Rules scope
 
-This is a **manual character builder and play tracker with an SRD spell picker and automatic spell slots**, not a complete rules engine. Use the [official 2024 free rules](https://www.dndbeyond.com/sources/dnd/br-2024/creating-a-character) to choose legal options. Enter final ability scores including background bonuses, HP, class features, and equipment yourself. New characters calculate AC automatically; existing characters keep their manual AC until you select automatic mode under Inventory. Changing class or level updates proficiency, the spell picker, and automatic slot maximums, but does not automatically grant features, change HP, or remove previously added spells. Apply condition effects, exhaustion, multiclass rules, spellcasting modifiers, rest recovery, and situational bonuses manually. Resources and spell slots can be restored individually. Paid-book spells outside the SRD are not included.
+This is a **manual character builder and play tracker with a Wikidot catalog and automatic spell slots**. Use the [D&D 2024 wiki](https://dnd2024.wikidot.com/) to choose options. Enter final ability scores including background bonuses, HP, class features, and equipment yourself. New characters calculate AC automatically; existing characters keep their manual AC until you select automatic mode under Inventory. Changing class or level updates proficiency, the spell picker, and automatic slot maximums, but does not automatically grant features, change HP, or remove previously added spells. Apply condition effects, exhaustion, multiclass rules, spellcasting modifiers, rest recovery, and situational bonuses manually. Resources and spell slots can be restored individually. New wiki classes and subclasses can be selected and their descriptions imported; classes outside the existing automated tables (including Artificer) require manual slot, preparation, and proficiency overrides. Importing a description does not execute or automatically implement its rules.
+
+### Wiki synchronization
+
+The server imports spell and weapon tables plus class, subclass, species (race), background, feat, mundane equipment, magic item, and miscellaneous rule references from **https://dnd2024.wikidot.com/**. Species/background/subclass fields suggest imported choices. In **Features**, browse wiki entries and add selected text to your features. In **Inventory**, browse equipment and magic items and add them to your equipment list. Full descriptions load from the server when selected; mundane equipment with no separate page uses its table row. Each entry includes a source link. Long reference pages can be edited down before adding them to a character.
+
+On first startup the server imports indexes in the background. Choices appear once that import succeeds; an open browser checks the catalog every minute. The server checks for additions and changes every **24 hours**, and refreshes an overdue catalog on restart. Description pages are cached for 24 hours and refreshed when next opened. Requests are serialized and spaced out to avoid hammering the wiki. Only links on the configured wiki are fetched; HTML is converted to plain text.
+
+The last successful catalog and fetched descriptions persist under `data/wiki/` (inside Docker’s existing `keeper-data` volume). Failed or incomplete imports keep the previous catalog. Previously fetched descriptions remain available during wiki outages; descriptions never fetched need a working connection. Existing saved character entries keep their text and choices when the catalog updates. Wiki updates can include unofficial material; the app preserves source names and links for table review.
+
+To import immediately without waiting for the next scheduled refresh:
+
+```sh
+npm run update:wiki
+```
+
+Run this with the server stopped, then start it so it loads the refreshed file. In Docker, the running server handles updates automatically. Set `WIKI_AUTO_UPDATE=false` to use only the saved catalog and disable automatic index refreshes. The wiki must be reachable for the first import and for uncached descriptions. A wiki layout change may require parser maintenance; update errors appear with the catalog attribution. Legacy SRD snapshots and license files remain for earlier saved content and deterministic tests; live pickers use Wikidot.
 
 There is no campaign sharing, DM dashboard, email verification, password recovery, yet. Accounts are separate players, not a shared party. The app uses Google Fonts with local system-font fallbacks.
 

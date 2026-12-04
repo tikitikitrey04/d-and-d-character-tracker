@@ -1,17 +1,14 @@
 import NumberInput from "./NumberInput.jsx";
-import React, { useId, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { Plus } from "lucide-react";
-import catalog from "./data/spells-2024.json";
-import {
-  availableSpells,
-  spellAccess,
-  spellDetails,
-} from "../shared/spells.mjs";
+import { useRules, wikiPage } from "./Rules.jsx";
+import { availableSpells, spellAccess } from "../shared/spells.mjs";
 import SpellAttribution from "./SpellAttribution.jsx";
 import { newId } from "../shared/id.mjs";
 import { preparationIncreaseError } from "../shared/preparation.mjs";
 
 export default function SpellPicker({ character, items, onChange }) {
+  const catalog = useRules();
   const id = useId();
   const [mode, setMode] = useState("catalog");
   const [specialAccess, setSpecialAccess] = useState(false);
@@ -19,6 +16,8 @@ export default function SpellPicker({ character, items, onChange }) {
   const [search, setSearch] = useState("");
   const [selectedKey, setSelectedKey] = useState("");
   const [detail, setDetail] = useState("");
+  const [loadingDetail, setLoadingDetail] = useState(false);
+  const [detailError, setDetailError] = useState("");
   const [customName, setCustomName] = useState("");
   const [customLevel, setCustomLevel] = useState(0);
   const [customDetail, setCustomDetail] = useState("");
@@ -31,6 +30,25 @@ export default function SpellPicker({ character, items, onChange }) {
     search,
   });
   const selected = options.find((s) => s.key === selectedKey);
+  useEffect(() => {
+    setDetail("");
+    setDetailError("");
+    if (!selected) {
+      setLoadingDetail(false);
+      return;
+    }
+    const controller = new AbortController();
+    setLoadingDetail(true);
+    wikiPage(selected.url, controller.signal)
+      .then((page) => setDetail(`${page.detail}\n\nSource: ${selected.url}`))
+      .catch((e) => {
+        if (!controller.signal.aborted) setDetailError(e.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingDetail(false);
+      });
+    return () => controller.abort();
+  }, [selected?.key, selected?.url]);
   const duplicate = (name) =>
     items.some(
       (s) => s.name.trim().toLowerCase() === name.trim().toLowerCase(),
@@ -76,7 +94,8 @@ export default function SpellPicker({ character, items, onChange }) {
       isDuplicate ||
       items.length >= 200 ||
       limitError ||
-      (mode === "catalog" && !selected)
+      (mode === "catalog" &&
+        (!selected || loadingDetail || detailError || !detail))
     )
       return;
     onChange([...items, { ...candidate, id: newId() }]);
@@ -113,7 +132,7 @@ export default function SpellPicker({ character, items, onChange }) {
                 {character.class} · Level {character.level}
               </strong>
               {specialAccess
-                ? "Showing every SRD spell level and class list."
+                ? "Showing every wiki spell level and class list."
                 : access.lists.length
                   ? `Spell levels ${access.cantrips ? "0" : "1"}–${access.maxLevel} · ${access.lists.join(", ")}`
                   : "Your current class has no standard spell list. Use special access for spells from a feat, species, or other feature."}
@@ -172,9 +191,8 @@ export default function SpellPicker({ character, items, onChange }) {
                 value={selected?.key || ""}
                 required
                 onChange={(e) => {
-                  const spell = options.find((s) => s.key === e.target.value);
                   setSelectedKey(e.target.value);
-                  setDetail(spell ? spellDetails(spell) : "");
+                  setDetail("");
                 }}
               >
                 <option value="">
@@ -215,9 +233,21 @@ export default function SpellPicker({ character, items, onChange }) {
                   onChange={(e) => setDetail(e.target.value)}
                 />
                 <small className="helper">
-                  Filled from the 2024 SRD. You can adjust it for your table.
+                  Filled from D&D 2024 Wikidot. You can adjust it for your
+                  table.
                 </small>
               </div>
+            )}
+            {loadingDetail && <p role="status">Loading wiki description…</p>}
+            {detailError && (
+              <p role="alert">
+                {detailError}{" "}
+                {selected && (
+                  <a href={selected.url} target="_blank" rel="noreferrer">
+                    Open spell on the wiki
+                  </a>
+                )}
+              </p>
             )}
             {!options.length && (
               <p className="helper" role="status">
@@ -330,7 +360,13 @@ export default function SpellPicker({ character, items, onChange }) {
         )}
         <button
           className="secondary small"
-          disabled={!name || isDuplicate || items.length >= 200 || !!limitError}
+          disabled={
+            !name ||
+            isDuplicate ||
+            items.length >= 200 ||
+            !!limitError ||
+            (mode === "catalog" && (loadingDetail || !!detailError || !detail))
+          }
         >
           <Plus size={14} /> Add spell
         </button>
@@ -341,9 +377,10 @@ export default function SpellPicker({ character, items, onChange }) {
         )}
       </form>
       <p className="helper spell-catalog-note">
-        339 spells from the 2024 SRD. Class preparation and cantrip limits are
-        enforced; feature grants are marked by the player. Special access lets
-        you select spells beyond the default class and level filters.
+        {catalog.spells.length} spells from D&D 2024 Wikidot. Class preparation
+        and cantrip limits are enforced; feature grants are marked by the
+        player. Special access lets you select spells beyond the default class
+        and level filters.
       </p>
       <details className="spell-credits">
         <summary>Spell sources & license</summary>
