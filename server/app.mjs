@@ -17,6 +17,7 @@ import { weaponChangeError } from "../shared/weapons.mjs";
 import { secureCookiesFromEnv } from "./config.mjs";
 import { initializeAudit } from "./audit.mjs";
 import { registerBugRoutes } from "./bugs.mjs";
+import { registerRecovery, sendRecoveryEmail } from "./recovery.mjs";
 import { createWikiStore, registerWikiRoutes } from "./wiki.mjs";
 const scrypt = promisify(scryptCallback);
 const hash = (value) => createHash("sha256").update(value).digest("hex");
@@ -24,6 +25,10 @@ export function createApp({
   databasePath = "data/keeper.sqlite",
   secureCookies = secureCookiesFromEnv(),
   publicOrigin = process.env.PUBLIC_ORIGIN || "",
+  sendResetEmail = sendRecoveryEmail,
+  recoveryEnabled = Boolean(
+    process.env.RESEND_API_KEY && process.env.EMAIL_FROM,
+  ),
   wiki = createWikiStore(),
 } = {}) {
   const db = new DatabaseSync(databasePath);
@@ -52,6 +57,8 @@ export function createApp({
         "GET /api/rules": "rules.catalog",
         "GET /api/rules/page": "rules.reference",
         "POST /api/account/password": "account.password.changed",
+        "POST /api/recovery/request": "auth.recovery.requested",
+        "POST /api/recovery/reset": "auth.recovery.reset",
         "POST /api/logout": "auth.logout",
         "GET /api/characters": "characters.listed",
         "POST /api/characters": "character.created",
@@ -144,6 +151,13 @@ export function createApp({
     );
     res.setHeader("Set-Cookie", cookie(token, 7 * 86400));
   };
+  registerRecovery(app, db, {
+    publicOrigin,
+    sendResetEmail,
+    recoveryEnabled,
+    rateLimit,
+    audit,
+  });
   app.post("/api/auth/:action", rateLimit, async (req, res, next) => {
     try {
       const { action } = req.params;
