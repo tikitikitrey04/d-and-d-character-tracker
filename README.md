@@ -140,7 +140,7 @@ Open **How to use** in the sidebar or the mobile **Navigate** dropdown for step-
 
 Open **Account settings** in the sidebar, or select it from **Navigate** on mobile. Enter your current password, a different new password of 10–128 characters, and the matching confirmation. After a successful change, your current browser stays signed in with a renewed session; all previous sessions are invalidated. Your characters, account details, and admin permissions are preserved.
 
-The change requires an authenticated session and the current password. Passwords are hashed with a fresh salt, and change attempts are limited to 10 per account per 15 minutes. Application logs record the outcome without passwords or tokens. This is a signed-in password change; forgotten-password recovery is not included.
+The change requires an authenticated session and the current password. Passwords are hashed with a fresh salt, and change attempts are limited to 10 per account per 15 minutes. Application logs record the outcome without passwords or tokens. Forgotten-password recovery is available from the sign-in page when Resend is configured.
 
 ### Bug reporting
 
@@ -304,3 +304,11 @@ Open **Point-buy help** for the cost table and rules explanation. In the 2024 ru
 The character builder uses three pages: **1. Character details** (new/existing, name, class, species, background, subclass, level, campaign), **2. Starting equipment**, and **3. Point buy & ability scores**. Back and Next preserve draft choices. Only page 3 creates the character; existing characters can enter manual final scores there.
 
 Point buy includes a house-rule extension: each base-score step below 8 refunds one point, down to a minimum score of 1. For example, a score of 6 adds 2 points to the normal 27-point allowance. The budget display separates refunds from purchase spending; raising reduced scores spends their refunds back. Base scores still cap at 15. Standard 2024 point buy itself has a minimum of 8; the help panel identifies this extension.
+
+### Password recovery email
+
+Set `RESEND_API_KEY` and `EMAIL_FROM="Character Keeper <info@everetttang.com>"` in the production Dockge `.env` editor. Keep `PUBLIC_ORIGIN=https://dnd.everetttang.com` and `SECURE_COOKIES=true`. Use the updated Compose file, which forwards the email settings into the server, then rebuild/redeploy the app. Never commit the API key or put it in a `VITE_` variable.
+
+Choose **Forgot password?** on the sign-in screen. Reset links expire after 30 minutes, work once, and invalidate all sessions and outstanding links on success. Changing a password while signed in also invalidates outstanding links. Requests return the same message for existing and unknown accounts, with a maximum of three emails per address per hour and the existing shared IP request limit. Reset tokens are stored only as hashes and placed in URL fragments to keep them out of HTTP access logs. Disable Resend click/open tracking for these emails. Email delivery failures create a generic audit event without email addresses or tokens.
+
+After deployment, request a reset for your own account, check the sender and link origin, complete the reset, and confirm the old password and used link fail. Production email delivery needs this live check; automated tests use a simulated email sender.
