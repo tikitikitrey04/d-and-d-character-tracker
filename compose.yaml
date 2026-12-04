@@ -13,6 +13,7 @@ services:
       PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:-}"
       RESEND_API_KEY: "${RESEND_API_KEY:-}"
       EMAIL_FROM: "${EMAIL_FROM:-}"
+      WIKI_AUTO_UPDATE: "${WIKI_AUTO_UPDATE:-true}"
     volumes:
       - keeper-data:/app/data
     restart: unless-stopped

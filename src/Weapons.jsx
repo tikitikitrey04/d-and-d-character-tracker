@@ -2,7 +2,6 @@ import NumberInput from "./NumberInput.jsx";
 import React, { useId, useState } from "react";
 import { Plus, Sword, Trash2, ChevronRight } from "lucide-react";
 import {
-  weaponCatalog,
   weaponProperties,
   masteryDescriptions,
   makeWeapon,
@@ -21,6 +20,7 @@ import {
 } from "../shared/weapons.mjs";
 import WeaponAttribution from "./WeaponAttribution.jsx";
 import { newId } from "../shared/id.mjs";
+import { useRules } from "./Rules.jsx";
 
 const signed = (n) => (n >= 0 ? `+${n}` : String(n));
 const groups = [
@@ -181,6 +181,7 @@ function WeaponDefinition({ weapon: w, onChange }) {
 }
 
 function WeaponPicker({ character: c, onChange }) {
+  const { weapons: weaponCatalog } = useRules();
   const [custom, setCustom] = useState(false),
     [query, setQuery] = useState(""),
     [category, setCategory] = useState("All categories"),
@@ -413,8 +414,9 @@ function WeaponPicker({ character: c, onChange }) {
         </button>
       </form>
       <p className="helper weapon-note">
-        38 weapons from the 2024 SRD. Multiple copies are allowed. Weapon
-        quantities and ammunition live here, separately from general Inventory.
+        {weaponCatalog.length} weapons from D&D 2024 Wikidot. Multiple copies
+        are allowed. Weapon quantities and ammunition live here, separately from
+        general Inventory.
       </p>
       <details className="spell-credits">
         <summary>Weapon source & license</summary>

@@ -13,6 +13,7 @@
     "build": "vite build",
     "start": "node server/index.mjs",
     "test": "node --test tests/*.test.mjs",
+    "update:wiki": "node scripts/update-wiki-catalog.mjs",
     "test:browser": "npm run build && node scripts/browser-check.mjs",
     "format": "prettier --write src server shared scripts tests package.json vite.config.js index.html README.md",
     "test:autosave-browser": "npm run build && node scripts/autosave-browser-check.mjs",
@@ -23,6 +24,7 @@
     "test:character-creation-browser": "npm run build && node scripts/character-creation-browser-check.mjs"
   },
   "dependencies": {
+    "cheerio": "^1.2.0",
     "express": "^5.1.0",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",
