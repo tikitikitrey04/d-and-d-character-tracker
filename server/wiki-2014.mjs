@@ -233,6 +233,15 @@ export async function build2014Catalog(get) {
   entries.push(
     ...links(home, "Backgrounds", (p) => p.startsWith("/background:")),
     ...links(home, "Feats", (p) => p.startsWith("/feat:")),
+    ...links(
+      home,
+      "Species",
+      (p) =>
+        !p.includes(":") &&
+        /\/(?:dragonborn|dwarf|elf|gnome|half-elf|half-orc|halfling|human|tiefling)$/.test(
+          p,
+        ),
+    ),
     ...links(home, "Class options", (p) =>
       /^\/(?:eldritch-invocation|fighting-style|artificer-infusion|metamagic):/.test(
         p,
@@ -240,7 +249,13 @@ export async function build2014Catalog(get) {
     ),
   );
   const lineage = await get(origin + "/lineage");
-  entries.push(...parseLineages2014(lineage));
+  entries.push(
+    ...links(
+      lineage,
+      "Species",
+      (p) => p !== "/lineage" && !/^\/(?:spells|system):/.test(p),
+    ),
+  );
   const spells = parseSpells2014(await get(origin + "/spells"));
   for (const name of [
     "Artificer",

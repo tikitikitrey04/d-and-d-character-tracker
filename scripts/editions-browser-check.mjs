@@ -104,7 +104,7 @@ try {
     .getByLabel("Character name", { exact: true })
     .fill("Legacy sorcerer");
   await page.getByLabel("Class", { exact: true }).selectOption("Sorcerer");
-  await page.getByLabel("Background", { exact: true }).selectOption("Acolyte");
+  await page.getByLabel("Background", { exact: true }).fill("Acolyte");
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page
     .getByRole("heading", { name: "2014 starting equipment" })
