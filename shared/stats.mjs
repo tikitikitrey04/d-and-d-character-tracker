@@ -1,3 +1,4 @@
+import { is2014 } from "./editions.mjs";
 import { modifier, proficiency, skills } from "./character.mjs";
 
 // Base AC and maximum Dexterity contribution; null means no cap.
@@ -10,6 +11,7 @@ export const armorTypes = {
   "scale mail": [14, 2],
   breastplate: [14, 2],
   "half plate": [15, 2],
+  spiked: [14, 2],
   "ring mail": [14, 0],
   "chain mail": [16, 0],
   splint: [17, 0],
@@ -44,9 +46,15 @@ export function characterStats(c) {
   // Multiple shields never stack. Shield training is explicit for feature grants.
   const trained =
     c.shieldTraining ??
-    ["Barbarian", "Cleric", "Druid", "Fighter", "Paladin", "Ranger"].includes(
-      c.class,
-    );
+    [
+      "Barbarian",
+      "Cleric",
+      "Druid",
+      "Fighter",
+      "Paladin",
+      "Ranger",
+      ...(is2014(c) ? ["Artificer"] : []),
+    ].includes(c.class);
   const shieldBonus =
     shield && trained ? 2 + Math.max(0, ...shields.map((i) => i.bonus)) : 0;
   let base = 10 + dex,
@@ -98,7 +106,12 @@ export function characterStats(c) {
     saves: c.abilities.map(
       (score, i) => modifier(score) + (c.saves.includes(i) ? prof : 0),
     ),
-    initiative: dex + (traits.includes("alert") ? prof : 0),
+    initiative:
+      dex +
+      (traits.includes("alert") ? (is2014(c) ? 5 : prof) : 0) +
+      (is2014(c) && traits.includes("jackOfAllTrades")
+        ? Math.floor(prof / 2)
+        : 0),
     passivePerception: 10 + skillBonuses.Perception,
   };
 }

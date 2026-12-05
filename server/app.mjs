@@ -19,7 +19,7 @@ import { initializeAudit } from "./audit.mjs";
 import { sendEmail } from "./email.mjs";
 import { registerBugRoutes } from "./bugs.mjs";
 import { registerRecovery, sendRecoveryEmail } from "./recovery.mjs";
-import { createWikiStore, registerWikiRoutes } from "./wiki.mjs";
+import { createEditionWikiStores, registerWikiRoutes } from "./wiki.mjs";
 const scrypt = promisify(scryptCallback);
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 export function createApp({
@@ -34,7 +34,7 @@ export function createApp({
   recoveryEnabled = Boolean(
     process.env.RESEND_API_KEY && process.env.EMAIL_FROM,
   ),
-  wiki = createWikiStore(),
+  wiki = createEditionWikiStores(),
 } = {}) {
   const db = new DatabaseSync(databasePath);
   db.exec(
@@ -442,11 +442,11 @@ export function createApp({
     if (
       !validateCharacter(req.body, [
         ...new Set([
-          ...wiki
-            .snapshot()
-            .entries.filter((e) => e.category === "Classes")
+          ...(wiki.snapshot(req.body?.edition)?.entries || [])
+            .filter((e) => e.category === "Classes")
             .map((e) => e.name),
           ...defaultClasses,
+          ...(req.body?.edition === "5e-2014" ? ["Artificer"] : []),
         ]),
       ])
     )
@@ -474,11 +474,11 @@ export function createApp({
     if (
       !validateCharacter(req.body, [
         ...new Set([
-          ...wiki
-            .snapshot()
-            .entries.filter((e) => e.category === "Classes")
+          ...(wiki.snapshot(req.body?.edition)?.entries || [])
+            .filter((e) => e.category === "Classes")
             .map((e) => e.name),
           ...defaultClasses,
+          ...(req.body?.edition === "5e-2014" ? ["Artificer"] : []),
         ]),
       ])
     )
@@ -506,6 +506,12 @@ export function createApp({
     );
     if (preparationError)
       return res.status(400).json({ error: preparationError });
+    if ((JSON.parse(previous.data).edition || "5e-2024") !== character.edition)
+      return res
+        .status(400)
+        .json({
+          error: "A character’s edition cannot be changed after creation.",
+        });
     const weaponError = weaponChangeError(character, JSON.parse(previous.data));
     if (weaponError) return res.status(400).json({ error: weaponError });
     const result = db

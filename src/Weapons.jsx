@@ -1,3 +1,4 @@
+import { is2014 } from "../shared/editions.mjs";
 import NumberInput from "./NumberInput.jsx";
 import React, { useId, useState } from "react";
 import { Plus, Sword, Trash2, ChevronRight } from "lucide-react";
@@ -75,6 +76,7 @@ function NumberField({ label, value, onChange, min = 0, max = 9999 }) {
   );
 }
 function WeaponDefinition({ weapon: w, onChange }) {
+  const legacy = useRules().edition === "5e-2014";
   return (
     <>
       <div className="form-grid">
@@ -121,17 +123,19 @@ function WeaponDefinition({ weapon: w, onChange }) {
           maxLength={20}
           onChange={(e) => onChange({ versatileDice: e.target.value })}
         />
-        <Field label="Mastery property">
-          <select
-            value={w.mastery}
-            onChange={(e) => onChange({ mastery: e.target.value })}
-          >
-            <option value="">None</option>
-            {Object.keys(masteryDescriptions).map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </Field>
+        {!legacy && (
+          <Field label="Mastery property">
+            <select
+              value={w.mastery}
+              onChange={(e) => onChange({ mastery: e.target.value })}
+            >
+              <option value="">None</option>
+              {Object.keys(masteryDescriptions).map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </Field>
+        )}
         <Field
           label="Range (normal/long, feet)"
           value={w.range}
@@ -379,14 +383,16 @@ function WeaponPicker({ character: c, onChange }) {
                 />
                 Equip when added
               </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={mastered}
-                  onChange={(e) => setMastered(e.target.checked)}
-                />
-                Select mastery when added
-              </label>
+              {!is2014(c) && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={mastered}
+                    onChange={(e) => setMastered(e.target.checked)}
+                  />
+                  Select mastery when added
+                </label>
+              )}
             </div>
           </>
         )}
@@ -414,9 +420,9 @@ function WeaponPicker({ character: c, onChange }) {
         </button>
       </form>
       <p className="helper weapon-note">
-        {weaponCatalog.length} weapons from D&D 2024 Wikidot. Multiple copies
-        are allowed. Weapon quantities and ammunition live here, separately from
-        general Inventory.
+        {weaponCatalog.length} weapons from D&D {is2014(c) ? "2014" : "2024"}{" "}
+        Wikidot. Multiple copies are allowed. Weapon quantities and ammunition
+        live here, separately from general Inventory.
       </p>
       <details className="spell-credits">
         <summary>Weapon source & license</summary>
@@ -460,15 +466,20 @@ function WeaponEditor({ character: c, weapon: w, onChange, onRemove }) {
           />
           Equipped
         </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={isMastered}
-            onChange={(e) => onChange({ mastered: e.target.checked })}
-          />
-          Mastery selected
-        </label>
-        <span className="pill">{w.mastery || "No mastery"}</span>
+        {!is2014(c) && (
+          <>
+            {" "}
+            <label>
+              <input
+                type="checkbox"
+                checked={isMastered}
+                onChange={(e) => onChange({ mastered: e.target.checked })}
+              />
+              Mastery selected
+            </label>
+            <span className="pill">{w.mastery || "No mastery"}</span>
+          </>
+        )}
       </div>
       <div className="form-grid weapon-stock">
         <NumberField
@@ -626,12 +637,14 @@ export default function Weapons({ character: c, onChange }) {
             </strong>
             <span>Hands occupied</span>
           </div>
-          <div>
-            <strong>
-              {summary.mastered} / {summary.masteryLimit}
-            </strong>
-            <span>Weapon kinds mastered</span>
-          </div>
+          {!is2014(c) && (
+            <div>
+              <strong>
+                {summary.mastered} / {summary.masteryLimit}
+              </strong>
+              <span>Weapon kinds mastered</span>
+            </div>
+          )}
         </div>
         {(summary.hands > summary.handLimit ||
           summary.mastered > summary.masteryLimit) && (
@@ -679,22 +692,32 @@ export default function Weapons({ character: c, onChange }) {
               value={c.weaponHandLimit}
               onChange={(weaponHandLimit) => onChange({ weaponHandLimit })}
             />
-            <NumberField
-              label="Weapon mastery limit"
-              max={200}
-              value={c.weaponMasteryLimit}
-              onChange={(weaponMasteryLimit) =>
-                onChange({ weaponMasteryLimit })
-              }
-            />
+            {!is2014(c) && (
+              <NumberField
+                label="Weapon mastery limit"
+                max={200}
+                value={c.weaponMasteryLimit}
+                onChange={(weaponMasteryLimit) =>
+                  onChange({ weaponMasteryLimit })
+                }
+              />
+            )}
           </div>
         )}
-        <p className="helper weapon-note">
-          Mastery limits follow class and level; mastery is selected by weapon
-          kind and shared by duplicate copies. Proficiency grants and subclass
-          exceptions can be overridden. Shield reservation affects hand
-          tracking; update armor class manually.
-        </p>
+        {is2014(c) ? (
+          <p className="helper weapon-note">
+            2014 has no weapon mastery. Heavy weapons impose disadvantage for
+            Small or Tiny characters; set Size in Features. Proficiency and hand
+            limits can be overridden for feature grants.
+          </p>
+        ) : (
+          <p className="helper weapon-note">
+            Mastery limits follow class and level; mastery is selected by weapon
+            kind and shared by duplicate copies. Proficiency grants and subclass
+            exceptions can be overridden. Shield reservation affects hand
+            tracking; update armor class manually.
+          </p>
+        )}
       </section>
       <section className="panel">
         <div className="panel-title">
@@ -801,7 +824,9 @@ export function OverviewWeapons({ character: c, onManage, onAttack, message }) {
                 : ""}
             </p>
             <details>
-              <summary>Properties & mastery</summary>
+              <summary>
+                {is2014(c) ? "Properties" : "Properties & mastery"}
+              </summary>
               <p className="weapon-description">{w.detail}</p>
               {w.mastery && (
                 <p className="helper">

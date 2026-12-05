@@ -3097,3 +3097,42 @@ textarea {
 .profile-popup .bug-count {
   margin-left: auto;
 }
+
+.portrait > img,
+.card-portrait > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.portrait-upload {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.portrait-upload small {
+  color: var(--muted);
+}
+.portrait-upload .error {
+  width: 100%;
+}
+@media print {
+  .portrait-upload {
+    display: none;
+  }
+}
+
+.appearance-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.appearance-heading > label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}

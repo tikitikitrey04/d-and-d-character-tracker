@@ -1,3 +1,8 @@
+import CatalogChoice from "./CatalogChoice.jsx";
+import { applyStarting2014 } from "../shared/starting-2014.mjs";
+import { pointBuy2014 } from "../shared/legacy2014.mjs";
+import { editions, characterEdition, is2014 } from "../shared/editions.mjs";
+import PortraitUpload from "./PortraitUpload.jsx";
 import Recovery from "./Recovery.jsx";
 import RecordEditor from "./RecordEditor.jsx";
 import PointBuy from "./PointBuy.jsx";
@@ -401,7 +406,7 @@ function Auth({ onLogin }) {
           </p>
           <div className="feature-pills">
             <span>
-              <Shield size={15} /> D&D 5e · 2024
+              <Shield size={15} /> D&D 5e · 2014 & 2024
             </span>
             <span>
               <Users size={15} /> Your own character vault
@@ -541,8 +546,19 @@ function Auth({ onLogin }) {
     </div>
   );
 }
-function Creator({ onClose, onCreate }) {
-  const { classes } = useRules();
+function Creator(props) {
+  const [edition, setEdition] = useState("5e-2024");
+  return (
+    <RulesProvider edition={edition} key={edition}>
+      <RuleSuggestions id="creator-species" category="Species" />
+      <RuleSuggestions id="creator-backgrounds" category="Backgrounds" />
+      <CreatorForm {...props} edition={edition} onEdition={setEdition} />
+    </RulesProvider>
+  );
+}
+function CreatorForm({ onClose, onCreate, edition, onEdition }) {
+  const rules = useRules();
+  const { classes, entries } = rules;
   const modalRef = useRef(null);
   useEffect(() => {
     const previous = document.activeElement;
@@ -574,7 +590,7 @@ function Creator({ onClose, onCreate }) {
       previous?.focus();
     };
   }, [onClose]);
-  const [draft, setDraft] = useState(blankCharacter),
+  const [draft, setDraft] = useState(() => ({ ...blankCharacter(), edition })),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [characterType, setCharacterType] = useState(null),
@@ -592,7 +608,8 @@ function Creator({ onClose, onCreate }) {
   }, [page]);
   const set = (k, v) => {
     setDraft((c) => ({ ...c, [k]: v }));
-    if (k === "background") setBoostChoices([]);
+    if (k === "background" && !is2014(draft)) setBoostChoices([]);
+    if (k === "species" && is2014(draft)) setBoostChoices([]);
     if (k === "class" || k === "background") {
       const prefix = k === "class" ? "class-" : "background-";
       setKitSelection((previous) => ({
@@ -612,8 +629,11 @@ function Creator({ onClose, onCreate }) {
       if (
         page === 1 &&
         (!draft.name.trim() ||
+          !draft.class.trim() ||
           !draft.species.trim() ||
-          (abilityMethod === "point-buy" && !draft.background.trim()))
+          (abilityMethod === "point-buy" &&
+            !is2014(draft) &&
+            !draft.background.trim()))
       ) {
         setError(
           "Enter a character name, species, and background before continuing. Existing characters using manual scores may leave background blank.",
@@ -630,21 +650,28 @@ function Creator({ onClose, onCreate }) {
         throw new Error("Choose whether this is a new or existing character.");
       const creationDraft = { ...draft };
       if (abilityMethod === "point-buy") {
-        if (!draft.species.trim() || !draft.background.trim())
+        if (
+          !draft.species.trim() ||
+          (!is2014(draft) && !draft.background.trim())
+        )
           throw new Error(
             "Choose a species and background before using point buy.",
           );
-        creationDraft.abilities = pointBuyResult(
-          baseScores,
-          draft.background,
-          boostMode,
-          boostChoices,
-        ).final;
+        creationDraft.abilities = is2014(draft)
+          ? pointBuy2014(baseScores, boostChoices).final
+          : pointBuyResult(
+              baseScores,
+              draft.background,
+              boostMode,
+              boostChoices,
+            ).final;
       }
       const character = includeStartingKit
-        ? (
-            await import("../shared/starting-equipment.mjs")
-          ).applyStartingEquipment(creationDraft, kitSelection)
+        ? is2014(creationDraft)
+          ? applyStarting2014(creationDraft, kitSelection, rules)
+          : (
+              await import("../shared/starting-equipment.mjs")
+            ).applyStartingEquipment(creationDraft, kitSelection)
         : creationDraft;
       await onCreate(character);
     } catch (e) {
@@ -700,6 +727,25 @@ function Creator({ onClose, onCreate }) {
           }
         </h3>
         {page === 1 && (
+          <Field label="D&D edition">
+            <select
+              value={draft.edition}
+              onChange={(event) => onEdition(event.target.value)}
+            >
+              {editions.map((edition) => (
+                <option
+                  key={edition.id}
+                  value={edition.id}
+                  disabled={!edition.supported}
+                >
+                  {edition.label}
+                  {edition.supported ? "" : " — Coming later"}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+        {page === 1 && (
           <fieldset className="character-type-choice">
             <legend>Is this a new character?</legend>
             {[
@@ -743,16 +789,30 @@ function Creator({ onClose, onCreate }) {
                   autoFocus
                 />
                 <div className="form-grid">
-                  <Field label="Class">
-                    <select
-                      value={draft.class}
-                      onChange={(e) => set("class", e.target.value)}
-                    >
-                      {classes.map((v) => (
-                        <option key={v}>{v}</option>
-                      ))}
-                    </select>
-                  </Field>
+                  <CatalogChoice
+                    label="Class"
+                    value={draft.class}
+                    options={classes}
+                    custom={!!draft.customClass}
+                    required
+                    maxLength={80}
+                    onChange={(value, custom) => {
+                      setDraft((previous) => ({
+                        ...previous,
+                        class: value,
+                        customClass: custom,
+                      }));
+                      setKitSelection({});
+                      if (custom) setIncludeStartingKit(false);
+                    }}
+                  >
+                    {draft.customClass && (
+                      <small className="helper">
+                        Set spell slots, preparation limits, proficiency, and
+                        starting equipment manually for your homebrew class.
+                      </small>
+                    )}
+                  </CatalogChoice>
                   <NumberField
                     label="Level"
                     value={draft.level}
@@ -760,14 +820,33 @@ function Creator({ onClose, onCreate }) {
                     min={1}
                     max={20}
                   />
-                  <Field
-                    label="Species"
-                    list="creator-species"
+                  <CatalogChoice
+                    label={is2014(draft) ? "Race / lineage" : "Species"}
                     value={draft.species}
-                    onChange={(e) => set("species", e.target.value)}
-                    maxLength={200}
+                    options={entries
+                      .filter((entry) => entry.category === "Species")
+                      .map((entry) => entry.name)
+                      .concat(
+                        is2014(draft)
+                          ? ["Human"]
+                          : [
+                              "Aasimar",
+                              "Dragonborn",
+                              "Dwarf",
+                              "Elf",
+                              "Gnome",
+                              "Goliath",
+                              "Halfling",
+                              "Human",
+                              "Orc",
+                              "Tiefling",
+                            ],
+                      )}
+                    required
+                    onChange={(value) => set("species", value)}
                   />
                   <BackgroundPicker
+                    edition={draft.edition}
                     value={draft.background}
                     suggestions="creator-backgrounds"
                     abilityScoresManaged={abilityMethod === "point-buy"}
@@ -801,6 +880,7 @@ function Creator({ onClose, onCreate }) {
                     <input
                       type="checkbox"
                       checked={includeStartingKit}
+                      disabled={draft.customClass}
                       onChange={(e) => setIncludeStartingKit(e.target.checked)}
                     />
                     Include starting equipment and gold
@@ -831,7 +911,8 @@ function Creator({ onClose, onCreate }) {
                       onChange={(e) => setAbilityMethod(e.target.value)}
                     >
                       <option value="point-buy">
-                        Point buy (2024 · 27 points)
+                        Point buy ({is2014(draft) ? "2014" : "2024"} · 27
+                        points)
                       </option>
                       <option value="manual">Manual final scores</option>
                     </select>
@@ -839,7 +920,7 @@ function Creator({ onClose, onCreate }) {
                   {abilityMethod === "point-buy" ? (
                     draft.class &&
                     draft.species.trim() &&
-                    draft.background.trim() ? (
+                    (is2014(draft) || draft.background.trim()) ? (
                       <PointBuy
                         character={draft}
                         scores={baseScores}
@@ -858,7 +939,8 @@ function Creator({ onClose, onCreate }) {
                   ) : (
                     <>
                       <p className="helper">
-                        Enter final scores, including background increases and
+                        Enter final scores, including{" "}
+                        {is2014(draft) ? "racial" : "background"} increases and
                         any other bonuses.
                       </p>
                       <div className="form-grid">
@@ -886,7 +968,8 @@ function Creator({ onClose, onCreate }) {
                 <div className="builder-note">
                   <BookOpen size={18} />
                   <p>
-                    Point buy includes the selected background’s ability
+                    Point buy includes the selected{" "}
+                    {is2014(draft) ? "race’s" : "background’s"} ability
                     increases. Manual scores should already include bonuses.
                     Enter class features and HP on the sheet, and review your
                     starting equipment on page 2.
@@ -1188,7 +1271,18 @@ function RecordList({ title, items, onChange, type, addForm, character }) {
     </section>
   );
 }
-function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
+function Sheet(props) {
+  return (
+    <RulesProvider
+      edition={props.character.edition || "5e-2024"}
+      key={`${props.character.id}:${props.character.edition}`}
+    >
+      <SheetContent {...props} />
+    </RulesProvider>
+  );
+}
+function SheetContent({ character, onSave, onBack, onDelete, onArchive }) {
+  const appearanceId = useId();
   const { classes } = useRules();
   const [c, setC] = useState(() => normalizeCharacterSlots(character)),
     [tab, setTab] = useState("Overview"),
@@ -1355,8 +1449,14 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
       )}
       <section className="character-banner">
         <div className={`portrait ${c.class.toLowerCase()}`}>
-          <Sword size={44} strokeWidth={1} />
-          <span>✦</span>
+          {c.portrait ? (
+            <img src={c.portrait} alt={`${c.name} portrait`} />
+          ) : (
+            <>
+              <Sword size={44} strokeWidth={1} />
+              <span>✦</span>
+            </>
+          )}
         </div>
         <div>
           <p className="eyebrow">
@@ -1370,7 +1470,7 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
           </p>
         </div>
         <div className="edition-badge">
-          <Dices size={16} /> 5E · 2024
+          <Dices size={16} /> {characterEdition(c)?.shortLabel}
         </div>
       </section>
       <nav className="sheet-tabs" aria-label="Character sections">
@@ -1764,9 +1864,11 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
               }
             />
             <p className="helper">
-              Check a level 1+ class spell to mark it prepared. Cantrips are
-              always available. Record spellcasting ability, attack bonus, save
-              DC, and special slot rules in Features.
+              {is2014(c)
+                ? "Known casters can cast every known spell; prepared casters use the checkboxes to choose their prepared spells."
+                : "Check a level 1+ class spell to mark it prepared."}{" "}
+              Cantrips are always available. Record spellcasting ability, attack
+              bonus, save DC, and special slot rules in Features.
             </p>
           </>
         )}
@@ -1787,9 +1889,9 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
                 onChange={(v) => set("gold", v)}
               />
               <p className="helper">
-                Browse the 2024 equipment catalog below, or add a custom item.
-                Check an owned item to mark it equipped. Equipped armor and
-                shields update automatic AC.
+                Browse the {is2014(c) ? "2014" : "2024"} equipment catalog
+                below, or add a custom item. Check an owned item to mark it
+                equipped. Equipped armor and shields update automatic AC.
               </p>
               <button className="text-button" onClick={() => setTab("Weapons")}>
                 <Sword size={14} /> Manage weapons, ammunition & mastery
@@ -1844,8 +1946,17 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
                 <Field label="Class">
                   <select
                     value={c.class}
-                    onChange={(e) => set("class", e.target.value)}
+                    onChange={(e) =>
+                      setC((previous) => ({
+                        ...previous,
+                        class: e.target.value,
+                        customClass: false,
+                      }))
+                    }
                   >
+                    {c.customClass && !classes.includes(c.class) && (
+                      <option value={c.class}>{c.class} (custom)</option>
+                    )}
                     {classes.map((s) => (
                       <option key={s}>{s}</option>
                     ))}
@@ -1864,12 +1975,13 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
                   onChange={(v) => set("level", v)}
                 />
                 <BackgroundPicker
+                  edition={c.edition}
                   value={c.background}
                   suggestions="sheet-backgrounds"
                   onChange={(value) => set("background", value)}
                 />
                 {[
-                  ["species", "Species"],
+                  ["species", is2014(c) ? "Race / lineage" : "Species"],
                   ["campaign", "Campaign"],
                   ["languages", "Languages"],
                   [
@@ -1893,15 +2005,25 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
                   onChange={(v) => set("xp", v)}
                 />
               </div>
-              <Field label="Appearance & personality">
+              <div className="field appearance-field">
+                <div className="appearance-heading">
+                  <label htmlFor={appearanceId}>
+                    Appearance &amp; personality
+                  </label>
+                  <PortraitUpload
+                    value={c.portrait}
+                    onChange={(value) => set("portrait", value)}
+                  />
+                </div>
                 <textarea
+                  id={appearanceId}
                   rows={3}
                   maxLength={200}
                   value={c.appearance}
                   onChange={(e) => set("appearance", e.target.value)}
                   placeholder="What makes this character unmistakably yours?"
                 />
-              </Field>
+              </div>
             </section>
             <RuleSuggestions
               id="sheet-subclasses"
@@ -2048,7 +2170,24 @@ function App() {
     try {
       if (file.size > MAX_CHARACTER_FILE_BYTES)
         throw new Error("Choose a JSON file smaller than 5 MB.");
-      await create(importCharacter(await file.text(), classes));
+      const text = await file.text();
+      let sourceEdition;
+      try {
+        sourceEdition = JSON.parse(text)?.character?.edition;
+      } catch {
+        /* importCharacter supplies the validation message. */
+      }
+      let allowedClasses = classes;
+      if (sourceEdition === "5e-2014") {
+        const rules = await api("/rules?edition=5e-2014");
+        allowedClasses = [
+          ...classes,
+          ...rules.entries
+            .filter((entry) => entry.category === "Classes")
+            .map((entry) => entry.name),
+        ];
+      }
+      await create(importCharacter(text, allowedClasses));
       setQuery("");
       setFilter("All classes");
     } catch (e) {
@@ -2259,13 +2398,18 @@ function App() {
         </div>
         <a
           className="sidebar-rules"
-          href="https://dnd2024.wikidot.com/"
+          href={
+            selected && is2014(selected)
+              ? "https://dnd5e.wikidot.com/"
+              : "https://dnd2024.wikidot.com/"
+          }
           target="_blank"
           rel="noreferrer"
         >
           <BookOpen size={17} />
           <span>
-            D&D 2024 wiki<small>A little guidance for the road ↗</small>
+            D&D {selected && is2014(selected) ? "2014" : "2024"} wiki
+            <small>A little guidance for the road ↗</small>
           </span>
         </a>
         <div className="sidebar-theme">
@@ -2470,7 +2614,7 @@ function App() {
                 <button className="primary" onClick={() => setCreating(true)}>
                   <Plus size={16} /> Create your first character
                 </button>
-                <small>Built for D&D 5e · 2024 rules</small>
+                <small>Built for D&D 5e · 2014 & 2024 rules</small>
               </section>
             ) : filtered.length === 0 ? (
               <section className="empty-vault">
@@ -2495,12 +2639,18 @@ function App() {
                     onClick={() => setSelected(c)}
                   >
                     <div className={`card-portrait ${c.class.toLowerCase()}`}>
-                      <Sword size={58} strokeWidth={0.8} />
+                      {c.portrait ? (
+                        <img src={c.portrait} alt={`${c.name} portrait`} />
+                      ) : (
+                        <Sword size={58} strokeWidth={0.8} />
+                      )}
                       <span className="level-badge">LEVEL {c.level}</span>
                       <span className="card-star">✦</span>
                     </div>
                     <div className="card-body">
-                      <span className="class-label">{c.class}</span>
+                      <span className="class-label">
+                        {c.class} · {characterEdition(c)?.shortLabel}
+                      </span>
                       <h3>{c.name}</h3>
                       <p>
                         {c.species}
@@ -2541,7 +2691,7 @@ function App() {
                 Made for the moments between “roll initiative” and “one more
                 session.”
               </span>
-              <span>CHARACTER KEEPER · 2024</span>
+              <span>CHARACTER KEEPER · 5E</span>
             </footer>
           </>
         )}
@@ -2555,8 +2705,6 @@ function App() {
 createRoot(document.getElementById("root")).render(
   <ThemeProvider>
     <RulesProvider>
-      <RuleSuggestions id="creator-species" category="Species" />
-      <RuleSuggestions id="creator-backgrounds" category="Backgrounds" />
       <App />
     </RulesProvider>
   </ThemeProvider>,

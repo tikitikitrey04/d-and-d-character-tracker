@@ -1,3 +1,4 @@
+import { is2014 } from "./editions.mjs";
 import { weaponProperties, masteryDescriptions } from "./weapon-catalog.mjs";
 
 export const validDamage = (value) =>
@@ -46,6 +47,43 @@ export function validateWeapon(w) {
 export function weaponProficient(c, w) {
   if (w.proficiency === "yes") return true;
   if (w.proficiency === "no") return false;
+  if (is2014(c)) {
+    const name = w.name.toLowerCase();
+    if (["Barbarian", "Fighter", "Paladin", "Ranger"].includes(c.class))
+      return true;
+    if (["Wizard", "Sorcerer"].includes(c.class))
+      return [
+        "dagger",
+        "dart",
+        "sling",
+        "quarterstaff",
+        "light crossbow",
+        "crossbow, light",
+      ].includes(name);
+    if (c.class === "Druid")
+      return [
+        "club",
+        "dagger",
+        "dart",
+        "javelin",
+        "mace",
+        "quarterstaff",
+        "scimitar",
+        "sickle",
+        "sling",
+        "spear",
+      ].includes(name);
+    if (w.category === "Simple") return true;
+    if (["Bard", "Rogue"].includes(c.class))
+      return [
+        "hand crossbow",
+        "crossbow, hand",
+        "longsword",
+        "rapier",
+        "shortsword",
+      ].includes(name);
+    return c.class === "Monk" && name === "shortsword";
+  }
   if (
     w.category === "Simple" ||
     ["Barbarian", "Fighter", "Paladin", "Ranger"].includes(c.class)
@@ -56,6 +94,7 @@ export function weaponProficient(c, w) {
   return c.class === "Monk" && w.properties.includes("Light");
 }
 export function weaponMasteryLimit(c) {
+  if (is2014(c)) return 0;
   if (c.weaponLimitOverride) return c.weaponMasteryLimit;
   if (c.class === "Fighter")
     return (
@@ -217,7 +256,9 @@ export function attackWithWeapon(
     throw new Error("Invalid attack roll mode.");
   const heavy =
     w.properties.includes("Heavy") &&
-    c.abilities[w.kind === "Melee" ? 0 : 1] < 13;
+    (is2014(c)
+      ? ["Small", "Tiny"].includes(c.size)
+      : c.abilities[w.kind === "Melee" ? 0 : 1] < 13);
   const disadvantage =
     rollMode === "disadvantage" || (heavy && rollMode === "normal");
   const advantage = rollMode === "advantage" && !heavy;

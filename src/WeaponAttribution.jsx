@@ -1,10 +1,11 @@
 import React from "react";
-import { WikiAttribution } from "./Rules.jsx";
+import { WikiAttribution, useRules } from "./Rules.jsx";
 export default function WeaponAttribution() {
+  const { edition } = useRules();
   return (
     <>
       <WikiAttribution />
-      <LegacyWeaponAttribution />
+      {edition !== "5e-2014" && <LegacyWeaponAttribution />}
     </>
   );
 }

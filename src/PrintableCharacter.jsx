@@ -1,3 +1,4 @@
+import { characterEdition, is2014 } from "../shared/editions.mjs";
 import EquipmentAttribution from "./EquipmentAttribution.jsx";
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
@@ -89,7 +90,9 @@ export default function PrintableCharacter({ character: c }) {
     >
       <header className="print-header">
         <div>
-          <p className="print-eyebrow">CHARACTER KEEPER / D&D 5E · 2024</p>
+          <p className="print-eyebrow">
+            CHARACTER KEEPER / {characterEdition(c)?.label}
+          </p>
           <h1>{c.name || "Unnamed character"}</h1>
           <p>
             {[c.species, c.class, c.subclass, `Level ${c.level}`]
@@ -304,10 +307,11 @@ export default function PrintableCharacter({ character: c }) {
         <Prose>{c.notes}</Prose>
       </Section>
       <footer className="print-footer">
-        {c.inventory.length > 0 && <EquipmentAttribution />}
+        {c.inventory.length > 0 && !is2014(c) && <EquipmentAttribution />}
         {c.spells.length > 0 && <SpellAttribution />}
         {(c.weapons || []).length > 0 && <WeaponAttribution />}
-        {c.name || "Character"} · Character Keeper · D&D 5e (2024)
+        {c.name || "Character"} · Character Keeper ·{" "}
+        {characterEdition(c)?.label}
         <br />
         Bonuses shown exclude conditional effects and other manually applied
         modifiers.

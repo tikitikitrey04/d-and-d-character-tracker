@@ -1,9 +1,11 @@
+import { DEFAULT_EDITION } from "./editions.mjs";
 import { blankCharacter, validateCharacter } from "./character.mjs";
 
 export const MAX_CHARACTER_FILE_BYTES = 5 * 1024 * 1024;
 
 // Only sheet fields travel between accounts; IDs and archive metadata stay local.
 function sheetData(character) {
+  character = { ...character, edition: character.edition ?? DEFAULT_EDITION };
   return Object.fromEntries(
     Object.keys(blankCharacter())
       .filter((key) => Object.hasOwn(character, key))

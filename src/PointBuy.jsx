@@ -1,3 +1,5 @@
+import PointBuy2014 from "./PointBuy2014.jsx";
+import { is2014 } from "../shared/editions.mjs";
 import NumberInput from "./NumberInput.jsx";
 import React, { useId } from "react";
 import { abilities, modifier, signed } from "../shared/character.mjs";
@@ -18,6 +20,20 @@ export default function PointBuy({
   onBoostChoices,
 }) {
   const id = useId();
+  if (is2014(character))
+    return (
+      <PointBuy2014
+        {...{
+          character,
+          scores,
+          onScores,
+          boostMode,
+          onBoostMode,
+          boostChoices,
+          onBoostChoices,
+        }}
+      />
+    );
   const result = pointBuyResult(
     scores,
     character.background,

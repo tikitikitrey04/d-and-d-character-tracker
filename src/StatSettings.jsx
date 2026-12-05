@@ -1,3 +1,4 @@
+import { is2014 } from "../shared/editions.mjs";
 import NumberInput from "./NumberInput.jsx";
 import React from "react";
 import { characterStats } from "../shared/stats.mjs";
@@ -64,7 +65,12 @@ export default function StatSettings({ character: c, onChange }) {
           "jackOfAllTrades",
           "Jack of All Trades (half proficiency on untrained skills)",
         ],
-        ["alert", "Alert (2024: proficiency bonus to initiative)"],
+        [
+          "alert",
+          is2014(c)
+            ? "Alert (+5 to initiative)"
+            : "Alert (2024: proficiency bonus to initiative)",
+        ],
       ].map(([key, label]) => (
         <label className="helper" key={key} style={{ display: "block" }}>
           <input

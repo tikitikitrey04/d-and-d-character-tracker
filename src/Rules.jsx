@@ -24,14 +24,16 @@ export async function wikiPage(url, signal) {
   if (!response.ok) throw new Error(value.error);
   return value;
 }
-export function RulesProvider({ children }) {
+export function RulesProvider({ children, edition = "5e-2024" }) {
   const [data, setData] = useState({ spells: [], weapons: [], entries: [] });
   const [error, setError] = useState("");
   useEffect(() => {
+    setData({ spells: [], weapons: [], entries: [] });
+    setError("");
     const controller = new AbortController();
     async function refresh() {
       try {
-        const response = await fetch("/api/rules", {
+        const response = await fetch(`/api/rules?edition=${edition}`, {
           signal: controller.signal,
         });
         if (!response.ok) throw new Error("Wiki catalog unavailable.");
@@ -47,7 +49,7 @@ export function RulesProvider({ children }) {
       controller.abort();
       clearInterval(timer);
     };
-  }, []);
+  }, [edition]);
   const classes = [
     ...new Set([
       ...defaultClasses,
@@ -56,8 +58,17 @@ export function RulesProvider({ children }) {
         .map((e) => e.name),
     ]),
   ].sort();
+  const fallbackClasses =
+    edition === "5e-2014" ? [...defaultClasses, "Artificer"] : defaultClasses;
   return (
-    <RulesContext.Provider value={{ ...data, classes, error }}>
+    <RulesContext.Provider
+      value={{
+        ...data,
+        classes: [...new Set([...fallbackClasses, ...classes])],
+        error,
+        edition,
+      }}
+    >
       {children}
     </RulesContext.Provider>
   );
@@ -83,8 +94,17 @@ export function WikiAttribution() {
   return (
     <p className="spell-attribution" role="status">
       Game catalog:{" "}
-      <a href="https://dnd2024.wikidot.com/" target="_blank" rel="noreferrer">
-        D&D 2024 Wikidot
+      <a
+        href={
+          rules.source ||
+          (rules.edition === "5e-2014"
+            ? "https://dnd5e.wikidot.com/"
+            : "https://dnd2024.wikidot.com/")
+        }
+        target="_blank"
+        rel="noreferrer"
+      >
+        D&D {rules.edition === "5e-2014" ? "2014" : "2024"} Wikidot
       </a>
       .
       {rules.updatedAt

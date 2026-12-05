@@ -1,0 +1,93 @@
+{
+  "acolyte": {
+    "name": "Acolyte",
+    "url": "https://dnd5e.wikidot.com/background:acolyte",
+    "equipment": "A holy symbol (a gift to you when you entered the priesthood), a prayer book or prayer wheel, 5 sticks of incense, vestments, a set of common clothes, and a pouch containing 15gp",
+    "proficiencies": "Insight, Religion",
+    "gold": 15
+  },
+  "charlatan": {
+    "name": "Charlatan",
+    "url": "https://dnd5e.wikidot.com/background:charlatan",
+    "equipment": "A set of fine clothes, a disguise kit, tools of the con of your choice (ten stoppered bottles filled with colored liquid, a set of weighted dice, a deck of marked cards, or a signet ring of an imaginary duke), and a pouch containing 15gp",
+    "proficiencies": "Deception, Sleight of Hand",
+    "gold": 15
+  },
+  "criminal": {
+    "name": "Criminal",
+    "url": "https://dnd5e.wikidot.com/background:criminal",
+    "equipment": "A crowbar, a set of dark common clothes including a hood, and a pouch containing 15gp",
+    "proficiencies": "Deception, Stealth",
+    "gold": 15
+  },
+  "entertainer": {
+    "name": "Entertainer",
+    "url": "https://dnd5e.wikidot.com/background:entertainer",
+    "equipment": "A musical instrument (one of your choice), the favor of an admirer (love letter, lock of hair, or trinket), a costume, and a pouch containing 15gp",
+    "proficiencies": "Acrobatics, Performance",
+    "gold": 15
+  },
+  "folk-hero": {
+    "name": "Folk Hero",
+    "url": "https://dnd5e.wikidot.com/background:folk-hero",
+    "equipment": "A set of artisan's tools (one of your choice), a shovel, an iron pot, a set of common clothes, and a pouch containing 10gp",
+    "proficiencies": "Animal Handling, Survival",
+    "gold": 10
+  },
+  "guild-artisan": {
+    "name": "Guild Artisan",
+    "url": "https://dnd5e.wikidot.com/background:guild-artisan",
+    "equipment": "A set of artisan's tools (one of your choice), a letter of introduction from your guild, a set of traveler's clothes, and a pouch containing 15gp",
+    "proficiencies": "Insight, Persuasion",
+    "gold": 15
+  },
+  "hermit": {
+    "name": "Hermit",
+    "url": "https://dnd5e.wikidot.com/background:hermit",
+    "equipment": "A scroll case stuffed full of notes from your studies or prayers, a winter blanket, a set of common clothes, an herbalism kit, and 5gp",
+    "proficiencies": "Medicine, Religion",
+    "gold": 5
+  },
+  "noble": {
+    "name": "Noble",
+    "url": "https://dnd5e.wikidot.com/background:noble",
+    "equipment": "A set of fine clothes, a signet ring, a scroll of pedigree, and a purse containing 25gp",
+    "proficiencies": "History, Persuasion",
+    "gold": 25
+  },
+  "outlander": {
+    "name": "Outlander",
+    "url": "https://dnd5e.wikidot.com/background:outlander",
+    "equipment": "A staff, a hunting trap, a trophy from an animal you killed, a set of traveler's clothes, and a pouch containing 10gp",
+    "proficiencies": "Athletics, Survival",
+    "gold": 10
+  },
+  "sage": {
+    "name": "Sage",
+    "url": "https://dnd5e.wikidot.com/background:sage",
+    "equipment": "A bottle of ink, a quill, a small knife, a letter from a dead colleague posing a question you have not yet been able to answer, a set of common clothes, and a pouch containing 10gp",
+    "proficiencies": "Arcana, History",
+    "gold": 10
+  },
+  "sailor": {
+    "name": "Sailor",
+    "url": "https://dnd5e.wikidot.com/background:sailor",
+    "equipment": "A belaying pin (club), 50 feet of silk rope, a lucky charm such as a rabbit foot or a small stone with a hole in the center (or you may roll for a random trinket on the Trinkets table in chapter 5), a set of common clothes, and a pouch containing 10gp",
+    "proficiencies": "Athletics, Perception",
+    "gold": 10
+  },
+  "soldier": {
+    "name": "Soldier",
+    "url": "https://dnd5e.wikidot.com/background:soldier",
+    "equipment": "An insignia of rank, a trophy taken from a fallen enemy (a dagger, broken blade, or piece of a banner), a set of bone dice or a deck of cards, a set of common clothes, and a pouch containing 10gp",
+    "proficiencies": "Athletics, Intimidation",
+    "gold": 10
+  },
+  "urchin": {
+    "name": "Urchin",
+    "url": "https://dnd5e.wikidot.com/background:urchin",
+    "equipment": "A small knife, a map of the city you grew up in, a pet mouse, a token to remember your parents by, a set of common clothes, and a pouch containing 10gp",
+    "proficiencies": "Sleight of Hand, Stealth",
+    "gold": 10
+  }
+}
