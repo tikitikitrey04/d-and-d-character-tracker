@@ -1,3 +1,5 @@
+import { is2014 } from "../shared/editions.mjs";
+import { knownCaster2014 } from "../shared/legacy2014.mjs";
 import NumberInput from "./NumberInput.jsx";
 import React, { useEffect, useId, useState } from "react";
 import { Plus } from "lucide-react";
@@ -69,7 +71,11 @@ export default function SpellPicker({ character, items, onChange }) {
         name,
         level: spellLevel,
         detail: mode === "custom" ? customDetail : detail,
-        prepared: spellLevel === 0 || effectiveSource !== "class" || prepareNow,
+        prepared:
+          spellLevel === 0 ||
+          effectiveSource !== "class" ||
+          prepareNow ||
+          (is2014(character) && knownCaster2014(character)),
         preparationSource: effectiveSource,
       }
     : null;
@@ -233,8 +239,8 @@ export default function SpellPicker({ character, items, onChange }) {
                   onChange={(e) => setDetail(e.target.value)}
                 />
                 <small className="helper">
-                  Filled from D&D 2024 Wikidot. You can adjust it for your
-                  table.
+                  Filled from D&D {is2014(character) ? "2014" : "2024"} Wikidot.
+                  You can adjust it for your table.
                 </small>
               </div>
             )}
@@ -376,11 +382,19 @@ export default function SpellPicker({ character, items, onChange }) {
           </p>
         )}
       </form>
+      {is2014(character) && ["Fighter", "Rogue"].includes(character.class) && (
+        <p className="helper">
+          2014 Eldritch Knight and Arcane Trickster filters use their usual
+          spell schools. Use special access for their permitted exceptions, and
+          Feature grant for bonus spells such as Magical Secrets.
+        </p>
+      )}
       <p className="helper spell-catalog-note">
-        {catalog.spells.length} spells from D&D 2024 Wikidot. Class preparation
-        and cantrip limits are enforced; feature grants are marked by the
-        player. Special access lets you select spells beyond the default class
-        and level filters.
+        {catalog.spells.length} spells from D&D{" "}
+        {is2014(character) ? "2014" : "2024"} Wikidot. Class preparation and
+        cantrip limits are enforced; feature grants are marked by the player.
+        Special access lets you select spells beyond the default class and level
+        filters.
       </p>
       <details className="spell-credits">
         <summary>Spell sources & license</summary>

@@ -1,3 +1,5 @@
+import { is2014 } from "./editions.mjs";
+import { progression2014, knownCaster2014 } from "./legacy2014.mjs";
 // 2024 class tables: SRD 5.2.1 pp.31–78; PHB 2024 casting subclass tables.
 const standard = [
   4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22,
@@ -19,6 +21,31 @@ const third = [
 ];
 
 export function automaticPreparationLimits(c) {
+  if (is2014(c)) {
+    const row = progression2014(c);
+    const ability = {
+      Cleric: 4,
+      Druid: 4,
+      Wizard: 3,
+      Paladin: 5,
+      Artificer: 3,
+    }[c.class];
+    const casting = row.slots.some((n) => n > 0);
+    return {
+      cantrips: row.cantrips,
+      prepared: knownCaster2014(c)
+        ? row.known
+        : ability !== undefined && casting
+          ? Math.max(
+              1,
+              Math.floor((c.abilities[ability] - 10) / 2) +
+                (["Paladin", "Artificer"].includes(c.class)
+                  ? Math.floor(c.level / 2)
+                  : c.level),
+            )
+          : 0,
+    };
+  }
   const index = c.level - 1;
   const table = {
     Bard: standard,
@@ -71,7 +98,12 @@ export function spellSource(c, s) {
 }
 
 export function isSpellReady(c, s) {
-  return s.level === 0 || spellSource(c, s) !== "class" || s.prepared;
+  return (
+    s.level === 0 ||
+    spellSource(c, s) !== "class" ||
+    (is2014(c) && knownCaster2014(c)) ||
+    s.prepared
+  );
 }
 
 export function preparationSummary(c) {
@@ -87,7 +119,7 @@ export function preparationSummary(c) {
     if (source === "granted") counts.granted++;
     else if (source === "arcanum") counts.arcanum[s.level]++;
     else if (s.level === 0) counts.cantrips++;
-    else if (s.prepared) counts.prepared++;
+    else if (s.prepared || (is2014(c) && knownCaster2014(c))) counts.prepared++;
   }
   const buckets = [
     {
@@ -98,7 +130,10 @@ export function preparationSummary(c) {
     },
     {
       key: "prepared",
-      label: "Prepared class spells",
+      label:
+        is2014(c) && knownCaster2014(c)
+          ? "Class spells known"
+          : "Prepared class spells",
       used: counts.prepared,
       limit: limits.prepared,
     },

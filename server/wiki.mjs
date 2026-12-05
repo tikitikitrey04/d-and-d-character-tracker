@@ -1,3 +1,4 @@
+import { build2014Catalog } from "./wiki-2014.mjs";
 import { load } from "cheerio";
 import { mkdir, readFile, writeFile, rename } from "node:fs/promises";
 import { join } from "node:path";
@@ -11,12 +12,12 @@ const slug = (s) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-export function wikiUrl(href) {
+export function wikiUrl(href, origin = WIKI_ORIGIN) {
   if (typeof href !== "string" || !href) return null;
   try {
-    const url = new URL(href, WIKI_ORIGIN);
+    const url = new URL(href, origin);
     if (
-      url.origin !== WIKI_ORIGIN ||
+      url.origin !== origin ||
       url.search ||
       url.username ||
       url.password ||
@@ -129,11 +130,12 @@ export function parseLinks(
   category,
   predicate = () => true,
   selector = "#page-content a[href]",
+  origin = WIKI_ORIGIN,
 ) {
   const $ = document(html),
     records = new Map();
   $(selector).each((i, a) => {
-    const url = wikiUrl($(a).attr("href")),
+    const url = wikiUrl($(a).attr("href"), origin),
       name = clean($(a).text());
     if (url && name && predicate(new URL(url).pathname))
       records.set(url, {
@@ -147,6 +149,7 @@ export function parseLinks(
 }
 // Some mundane equipment is only a table row, with no separate wiki page.
 export function parseEquipmentRows(html, url) {
+  const origin = new URL(url).origin;
   const $ = document(html),
     records = [];
   $("#page-content table").each((i, table) => {
@@ -165,13 +168,19 @@ export function parseEquipmentRows(html, url) {
         if (cells.length !== headers.length || !cells.length) return;
         const name = clean(cells.first().text());
         if (!name || name.length > 150) return;
-        const linked = wikiUrl(cells.first().find("a").attr("href"));
+        const linked = wikiUrl(cells.first().find("a").attr("href"), origin);
         records.push({
           key: `${new URL(url).pathname.slice(1)}:${slug(name)}`,
           name,
           category: "Equipment",
           url: linked || url,
           inline: !linked,
+          cost: clean(
+            cells.eq(headers.findIndex((h) => /cost|price/i.test(h))).text(),
+          ),
+          weight: clean(
+            cells.eq(headers.findIndex((h) => /weight/i.test(h))).text(),
+          ),
           detail: cells
             .map((i, e) => `${headers[i]}: ${clean($(e).text())}`)
             .get()
@@ -187,7 +196,9 @@ export function createWikiStore({
   fetcher = fetch,
   intervalMs = DAY,
   delayMs = 500,
+  origin = WIKI_ORIGIN,
 } = {}) {
+  const WIKI_ORIGIN = origin;
   let catalog = null,
     pending = null,
     timer,
@@ -214,11 +225,20 @@ export function createWikiStore({
   async function download(url) {
     if (stopped) throw new Error("Wiki synchronization stopped.");
     if (delayMs) await new Promise((resolve) => setTimeout(resolve, delayMs));
-    const response = await fetcher(url, {
-      signal: AbortSignal.timeout(20000),
-      redirect: "error",
-      headers: { "User-Agent": "CharacterKeeper/1.0 (DND2024 catalog sync)" },
-    });
+    let response;
+    for (let redirects = 0; redirects <= 3; redirects++) {
+      response = await fetcher(url, {
+        signal: AbortSignal.timeout(20000),
+        redirect: "manual",
+        headers: {
+          "User-Agent": "CharacterKeeper/1.0 (Wikidot edition catalog sync)",
+        },
+      });
+      if (!(response.status >= 300 && response.status < 400)) break;
+      const target = wikiUrl(response.headers?.get("location"), origin);
+      if (!target || redirects === 3) throw Error("Wiki redirect rejected.");
+      url = target;
+    }
     if (!response.ok) throw new Error(`Wiki returned HTTP ${response.status}.`);
     const html = await response.text();
     if (html.length > 5000000) throw new Error("Wiki page exceeds size limit.");
@@ -233,69 +253,75 @@ export function createWikiStore({
     if (pending) return pending;
     pending = (async () => {
       try {
-        const home = await get(`${WIKI_ORIGIN}/`);
-        const classes = parseLinks(home, "Classes", (p) => /:main$/.test(p));
-        if (classes.length < 12)
-          throw new Error("Wiki class index format changed.");
-        const classNamespaces = new Set(
-          classes.map((c) => new URL(c.url).pathname.split(":")[0]),
-        );
-        const subclasses = parseLinks(
-          home,
-          "Subclasses",
-          (p) => classNamespaces.has(p.split(":")[0]) && !/:main$/.test(p),
-          "#page-content table a[href]",
-        );
-        const subclassUrls = new Set(subclasses.map((e) => e.url));
-        const entries = [
-          ...classes,
-          ...subclasses,
-          ...parseLinks(
+        let spells, weapons, entries, mechanics;
+        if (origin === "https://dnd5e.wikidot.com") {
+          ({ spells, weapons, entries, mechanics } =
+            await build2014Catalog(get));
+        } else {
+          const home = await get(`${WIKI_ORIGIN}/`);
+          const classes = parseLinks(home, "Classes", (p) => /:main$/.test(p));
+          if (classes.length < 12)
+            throw new Error("Wiki class index format changed.");
+          const classNamespaces = new Set(
+            classes.map((c) => new URL(c.url).pathname.split(":")[0]),
+          );
+          const subclasses = parseLinks(
             home,
-            "Class options",
+            "Subclasses",
             (p) => classNamespaces.has(p.split(":")[0]) && !/:main$/.test(p),
-          ).filter((e) => !subclassUrls.has(e.url)),
-          ...parseLinks(
-            home,
-            "Rules",
-            () => true,
-            '#page-content .feature:has(a[name="Misc"]) a[href]',
-          ),
-        ];
-        let spells, weapons;
-        const seeds = new Map([
-          ["/spell:all", "Spells"],
-          ["/species:all", "Species"],
-          ["/background:all", "Backgrounds"],
-          ["/feat:all", "Feats"],
-          ["/equipment:all", "Equipment"],
-          ["/magic-item:all", "Magic items"],
-        ]);
-        for (const entry of parseLinks(home, "Equipment", (p) =>
-          /^\/(equipment|magic-item):/.test(p),
-        ))
-          seeds.set(
-            new URL(entry.url).pathname,
-            new URL(entry.url).pathname.startsWith("/magic-item:")
-              ? "Magic items"
-              : "Equipment",
+            "#page-content table a[href]",
           );
-        // Only indexes are downloaded here. Full descriptions load on demand.
-        for (const [path, category] of seeds) {
-          const url = `${WIKI_ORIGIN}${path}`,
-            html = await get(url);
-          if (path === "/spell:all") spells = parseSpells(html);
-          if (path === "/equipment:weapon") weapons = parseWeapons(html);
-          const prefix = path.split(":")[0];
-          entries.push(
+          const subclassUrls = new Set(subclasses.map((e) => e.url));
+          entries = [
+            ...classes,
+            ...subclasses,
             ...parseLinks(
-              html,
-              category,
-              (p) => p.startsWith(`${prefix}:`) && !/:all$/.test(p),
+              home,
+              "Class options",
+              (p) => classNamespaces.has(p.split(":")[0]) && !/:main$/.test(p),
+            ).filter((e) => !subclassUrls.has(e.url)),
+            ...parseLinks(
+              home,
+              "Rules",
+              () => true,
+              '#page-content .feature:has(a[name="Misc"]) a[href]',
             ),
-          );
-          if (category === "Equipment")
-            entries.push(...parseEquipmentRows(html, url));
+          ];
+
+          const seeds = new Map([
+            ["/spell:all", "Spells"],
+            ["/species:all", "Species"],
+            ["/background:all", "Backgrounds"],
+            ["/feat:all", "Feats"],
+            ["/equipment:all", "Equipment"],
+            ["/magic-item:all", "Magic items"],
+          ]);
+          for (const entry of parseLinks(home, "Equipment", (p) =>
+            /^\/(equipment|magic-item):/.test(p),
+          ))
+            seeds.set(
+              new URL(entry.url).pathname,
+              new URL(entry.url).pathname.startsWith("/magic-item:")
+                ? "Magic items"
+                : "Equipment",
+            );
+          // Only indexes are downloaded here. Full descriptions load on demand.
+          for (const [path, category] of seeds) {
+            const url = `${WIKI_ORIGIN}${path}`,
+              html = await get(url);
+            if (path === "/spell:all") spells = parseSpells(html);
+            if (path === "/equipment:weapon") weapons = parseWeapons(html);
+            const prefix = path.split(":")[0];
+            entries.push(
+              ...parseLinks(
+                html,
+                category,
+                (p) => p.startsWith(`${prefix}:`) && !/:all$/.test(p),
+              ),
+            );
+            if (category === "Equipment")
+              entries.push(...parseEquipmentRows(html, url));
+          }
         }
         if (
           !spells?.length ||
@@ -321,6 +347,7 @@ export function createWikiStore({
           updatedAt: new Date().toISOString(),
           spells,
           weapons,
+          mechanics,
           entries: [...unique.values()].sort((a, b) =>
             a.name.localeCompare(b.name),
           ),
@@ -365,7 +392,7 @@ export function createWikiStore({
     }
   }
   async function page(input) {
-    const url = wikiUrl(input);
+    const url = wikiUrl(input, origin);
     if (
       !url ||
       ![...(catalog?.entries || []), ...(catalog?.spells || [])].some(
@@ -417,20 +444,43 @@ export function createWikiStore({
   };
 }
 
+export function createEditionWikiStores() {
+  const stores = {
+    "5e-2024": createWikiStore(),
+    "5e-2014": createWikiStore({
+      origin: "https://dnd5e.wikidot.com",
+      directory: "data/wiki-2014",
+    }),
+  };
+  return {
+    init: (options) =>
+      Promise.all(Object.values(stores).map((store) => store.init(options))),
+    stop: () => Object.values(stores).forEach((store) => store.stop()),
+    snapshot: (edition = "5e-2024") => stores[edition]?.snapshot(),
+    refresh: (edition = "5e-2024") => stores[edition]?.refresh(),
+    page: (url) =>
+      stores[
+        new URL(url).hostname === "dnd5e.wikidot.com" ? "5e-2014" : "5e-2024"
+      ].page(url),
+  };
+}
 export function registerWikiRoutes(app, wiki) {
-  app.get("/api/rules", (req, res) => res.json(wiki.snapshot()));
+  app.get("/api/rules", (req, res) => {
+    const edition = req.query.edition || "5e-2024";
+    if (!["5e-2024", "5e-2014"].includes(edition))
+      return res.status(400).json({ error: "Choose a supported edition." });
+    res.json(wiki.snapshot(edition));
+  });
   app.get("/api/rules/page", async (req, res) => {
     if (typeof req.query.url !== "string")
       return res.status(400).json({ error: "Choose a wiki reference." });
     try {
       res.json(await wiki.page(req.query.url));
     } catch {
-      res
-        .status(503)
-        .json({
-          error:
-            "The wiki description is unavailable. Try again shortly or open the source link.",
-        });
+      res.status(503).json({
+        error:
+          "The wiki description is unavailable. Try again shortly or open the source link.",
+      });
     }
   });
 }

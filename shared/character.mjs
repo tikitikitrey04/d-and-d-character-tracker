@@ -1,3 +1,4 @@
+import { DEFAULT_EDITION, validCharacterEdition } from "./editions.mjs";
 import { validateWeapon } from "./weapons.mjs";
 
 export const abilities = [
@@ -48,9 +49,11 @@ export const proficiency = (level) => 2 + Math.floor((level - 1) / 4);
 export function blankCharacter() {
   return {
     name: "",
+    edition: DEFAULT_EDITION,
     class: "Fighter",
     subclass: "",
     species: "Human",
+    size: "Medium",
     background: "",
     level: 1,
     campaign: "",
@@ -99,9 +102,11 @@ export function validateCharacter(c, allowedClasses = classes) {
   const str = (v, max = 200) => typeof v === "string" && v.length <= max;
   if (
     !c ||
+    !validCharacterEdition(c) ||
     !str(c.name, 80) ||
     !c.name.trim() ||
-    !allowedClasses.includes(c.class) ||
+    (!allowedClasses.includes(c.class) &&
+      !(c.edition === "5e-2014" && c.class === "Artificer")) ||
     !int(c.level, 1, 20)
   )
     return false;
@@ -123,6 +128,11 @@ export function validateCharacter(c, allowedClasses = classes) {
     (typeof c.portrait !== "string" ||
       c.portrait.length > 600000 ||
       !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(c.portrait))
+  )
+    return false;
+  if (
+    c.size !== undefined &&
+    !["Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan"].includes(c.size)
   )
     return false;
   if (!["features", "notes"].every((k) => str(c[k], 20000))) return false;

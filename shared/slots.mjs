@@ -1,3 +1,6 @@
+import { is2014 } from "./editions.mjs";
+import { progression2014 } from "./legacy2014.mjs";
+import { DEFAULT_EDITION } from "./editions.mjs";
 // SRD 5.2.1, Multiclass Spellcaster table (p.26), class feature tables.
 // Single-class half/third casters use their own rounded-up progression.
 // Warlock's Pact Magic pool is independent of ordinary Spellcasting slots.
@@ -26,6 +29,7 @@ const fullCasterSlots = [
 ];
 
 export function automaticSlotMaximums(character) {
+  if (is2014(character)) return [...progression2014(character).slots];
   const level = Math.max(1, Math.min(20, character.level));
   let row = [];
   if (
@@ -51,6 +55,7 @@ export function automaticSlotMaximums(character) {
 }
 
 export function normalizeCharacterSlots(character) {
+  character = { ...character, edition: character.edition ?? DEFAULT_EDITION };
   const maximums = automaticSlotMaximums(character);
   const previous =
     character.slots || Array.from({ length: 9 }, () => ({ max: 0, used: 0 }));
