@@ -16,6 +16,7 @@ import { preparationIncreaseError } from "../shared/preparation.mjs";
 import { weaponChangeError } from "../shared/weapons.mjs";
 import { secureCookiesFromEnv } from "./config.mjs";
 import { initializeAudit } from "./audit.mjs";
+import { sendEmail } from "./email.mjs";
 import { registerBugRoutes } from "./bugs.mjs";
 import { registerRecovery, sendRecoveryEmail } from "./recovery.mjs";
 import { createWikiStore, registerWikiRoutes } from "./wiki.mjs";
@@ -26,6 +27,10 @@ export function createApp({
   secureCookies = secureCookiesFromEnv(),
   publicOrigin = process.env.PUBLIC_ORIGIN || "",
   sendResetEmail = sendRecoveryEmail,
+  sendBugEmail = sendEmail,
+  bugEmailEnabled = Boolean(
+    process.env.RESEND_API_KEY && process.env.EMAIL_FROM,
+  ),
   recoveryEnabled = Boolean(
     process.env.RESEND_API_KEY && process.env.EMAIL_FROM,
   ),
@@ -51,7 +56,11 @@ export function createApp({
     res.on("finish", () => {
       // Only fixed route templates are recorded, never URLs, queries or bodies.
       const route = req.route?.path;
-      if (route === "/api/admin/logs" && res.statusCode < 400) return;
+      if (
+        ["/api/admin/logs", "/api/admin/bugs/count"].includes(route) &&
+        res.statusCode < 400
+      )
+        return;
       const events = {
         "GET /api/me": "session.checked",
         "GET /api/rules": "rules.catalog",
@@ -70,6 +79,7 @@ export function createApp({
         "POST /api/bugs": "bug.submitted",
         "GET /api/bugs": "bugs.listed",
         "GET /api/admin/bugs": "admin.bugs.listed",
+        "GET /api/admin/bugs/count": "admin.bugs.counted",
         "PATCH /api/admin/bugs/:id": "bug.status.updated",
       };
       const event =
@@ -515,7 +525,7 @@ export function createApp({
       return res.status(404).json({ error: "Character not found." });
     res.json({ ok: true });
   });
-  registerBugRoutes(app, db);
+  registerBugRoutes(app, db, { sendBugEmail, bugEmailEnabled, audit });
   app.use("/api", (req, res) => res.status(404).json({ error: "Not found." }));
   app.use((err, req, res, next) => {
     if (req.path.startsWith("/api")) {

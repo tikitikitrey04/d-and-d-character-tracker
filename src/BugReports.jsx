@@ -47,6 +47,7 @@ export default function BugReports({ api, admin = false, onBack }) {
     try {
       await api("/bugs", { method: "POST", body: JSON.stringify(draft) });
       setDraft({ title: "", description: "", steps: "" });
+      window.dispatchEvent(new Event("bugs-updated"));
       setNotice("Bug report submitted. Thank you!");
       setBefore(null);
       setStatus("");
@@ -66,6 +67,7 @@ export default function BugReports({ api, admin = false, onBack }) {
         method: "PATCH",
         body: JSON.stringify({ status: value }),
       });
+      window.dispatchEvent(new Event("bugs-updated"));
       setNotice("Report status updated.");
       setRefresh((n) => n + 1);
     } catch (e) {

@@ -1,24 +1,15 @@
+import { sendEmail } from "./email.mjs";
 import { randomBytes, createHash, scrypt as derive } from "node:crypto";
 import { promisify } from "node:util";
 const scrypt = promisify(derive);
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 
 export async function sendRecoveryEmail({ to, url }) {
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    signal: AbortSignal.timeout(10000),
-    headers: {
-      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: process.env.EMAIL_FROM,
-      to: [to],
-      subject: "Reset your Character Keeper password",
-      text: `Reset your Character Keeper password using this link:\n\n${url}\n\nThis link expires in 30 minutes and can only be used once. If you didn't request this, you can ignore this email.`,
-    }),
+  await sendEmail({
+    to,
+    subject: "Reset your Character Keeper password",
+    text: `Reset your Character Keeper password using this link:\n\n${url}\n\nThis link expires in 30 minutes and can only be used once. If you didn't request this, you can ignore this email.`,
   });
-  if (!response.ok) throw new Error("Email delivery failed.");
 }
 
 export function registerRecovery(
