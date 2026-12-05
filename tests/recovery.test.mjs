@@ -120,3 +120,61 @@ test("recovery is private, expires, works once, and revokes sessions", async (t)
   const logs = JSON.stringify(f.db.prepare("SELECT * FROM audit_logs").all());
   assert.ok(!logs.includes(token) && !logs.includes("secret provider detail"));
 });
+
+for (const [origin, secureCookies, expected] of [
+  ["http://10.68.68.230:3010", false, 200],
+  ["http://10.68.68.230:3010", true, 503],
+  ["https://keeper.example", true, 200],
+  ["", false, 503],
+  ["https://keeper.example/path", false, 503],
+]) {
+  test(`recovery origin ${origin} with secure cookies ${secureCookies}`, async (t) => {
+    const emails = [];
+    const f = createApp({
+      databasePath: ":memory:",
+      publicOrigin: origin,
+      secureCookies,
+      recoveryEnabled: true,
+      sendResetEmail: async (mail) => emails.push(mail),
+    });
+    const server = f.app.listen(0, "127.0.0.1");
+    await new Promise((resolve) => server.once("listening", resolve));
+    t.after(async () => {
+      await new Promise((resolve) => server.close(resolve));
+      f.db.close();
+    });
+    const post = (path, body) =>
+      fetch(`http://127.0.0.1:${server.address().port}/api${path}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Keeper-Request": "1",
+          ...(origin ? { Origin: origin } : {}),
+        },
+        body: JSON.stringify(body),
+      });
+    await post("/auth/register", {
+      name: "Dev",
+      email: "dev@example.com",
+      password: "original-password",
+    });
+    const response = await post("/recovery/request", {
+      email: "dev@example.com",
+    });
+    assert.equal(response.status, expected);
+    assert.equal(emails.length, expected === 200 ? 1 : 0);
+    if (emails.length) {
+      assert.ok(emails[0].url.startsWith(`${origin}/#reset=`));
+      const token = emails[0].url.split("#reset=")[1];
+      assert.equal(
+        (
+          await post("/recovery/reset", {
+            token,
+            password: "replacement-password",
+          })
+        ).status,
+        200,
+      );
+    }
+  });
+}
