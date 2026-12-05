@@ -1,3 +1,5 @@
+import Equipment2014 from "./Equipment2014.jsx";
+import { is2014 } from "../shared/editions.mjs";
 import { weaponChangeError } from "../shared/weapons.mjs";
 import React, { useId, useState } from "react";
 import NumberInput from "./NumberInput.jsx";
@@ -12,7 +14,14 @@ import {
 } from "../shared/equipment.mjs";
 import { newId } from "../shared/id.mjs";
 
-export default function EquipmentPicker({ character: c, onChange }) {
+export default function EquipmentPicker(props) {
+  return is2014(props.character) ? (
+    <Equipment2014 {...props} />
+  ) : (
+    <Equipment2024 {...props} />
+  );
+}
+function Equipment2024({ character: c, onChange }) {
   const id = useId();
   const [mode, setMode] = useState("catalog");
   const [search, setSearch] = useState("");

@@ -1,3 +1,5 @@
+import StartingEquipment2014 from "./StartingEquipment2014.jsx";
+import { is2014 } from "../shared/editions.mjs";
 import React, { useId } from "react";
 import { officialBackground } from "../shared/backgrounds.mjs";
 import {
@@ -6,11 +8,14 @@ import {
   startingEquipmentPlan,
 } from "../shared/starting-equipment.mjs";
 
-export default function StartingEquipmentPicker({
-  character: c,
-  selection,
-  onChange,
-}) {
+export default function StartingEquipmentPicker(props) {
+  return is2014(props.character) ? (
+    <StartingEquipment2014 {...props} />
+  ) : (
+    <StartingEquipment2024 {...props} />
+  );
+}
+function StartingEquipment2024({ character: c, selection, onChange }) {
   const id = useId();
   const background = officialBackground(c.background);
   const backgroundOptions = backgroundStartingEquipment[background?.name];

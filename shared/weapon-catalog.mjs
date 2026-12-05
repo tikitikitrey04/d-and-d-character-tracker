@@ -124,7 +124,10 @@ export function makeWeapon(template, id) {
     ammunitionCount: 0,
     equipped: false,
     mastered: false,
-    grip: template.properties.includes("Two-Handed") ? 2 : 1,
+    grip:
+      template.properties.includes("Two-Handed") || template.name === "Lance"
+        ? 2
+        : 1,
     ability: "auto",
     proficiency: "auto",
     magicBonus: 0,

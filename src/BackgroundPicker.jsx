@@ -1,3 +1,4 @@
+import { useRules } from "./Rules.jsx";
 import React, { useId, useState } from "react";
 import {
   backgrounds,
@@ -7,14 +8,42 @@ import {
 
 export default function BackgroundPicker({
   value,
+  edition,
   onChange,
   abilityScoresManaged = false,
   suggestions,
 }) {
+  const rules = useRules();
   const id = useId();
   const [custom, setCustom] = useState(false);
   const background = officialBackground(value);
   const isCustom = custom || (!!value && !background);
+  if (edition === "5e-2014")
+    return (
+      <div className="field">
+        <label htmlFor={id}>Background</label>
+        <input
+          id={id}
+          list={`${id}-2014`}
+          value={value}
+          maxLength={200}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder="Choose or enter a 2014 background"
+        />
+        <datalist id={`${id}-2014`}>
+          {rules.entries
+            .filter((e) => e.category === "Backgrounds")
+            .map((e) => (
+              <option key={e.key} value={e.name} />
+            ))}
+        </datalist>
+        <small>
+          2014 backgrounds grant skills, tools, languages, equipment, and a
+          feature; record these on your sheet. Ability increases come from your
+          race or lineage.
+        </small>
+      </div>
+    );
   return (
     <div className="field background-picker">
       <label htmlFor={id}>Background</label>

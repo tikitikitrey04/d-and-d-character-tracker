@@ -1,0 +1,728 @@
+[
+  {
+    "key": "club",
+    "name": "Club",
+    "category": "Simple",
+    "kind": "Melee",
+    "damageDice": "1d4",
+    "damageType": "bludgeoning",
+    "properties": [
+      "Light"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "2 lb.",
+    "cost": "1 sp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "dagger",
+    "name": "Dagger",
+    "category": "Simple",
+    "kind": "Melee",
+    "damageDice": "1d4",
+    "damageType": "piercing",
+    "properties": [
+      "Finesse",
+      "Light",
+      "Thrown"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "20/60",
+    "ammunition": "",
+    "weight": "1 lb.",
+    "cost": "2 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "greatclub",
+    "name": "Greatclub",
+    "category": "Simple",
+    "kind": "Melee",
+    "damageDice": "1d8",
+    "damageType": "bludgeoning",
+    "properties": [
+      "Two-Handed"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "10 lb.",
+    "cost": "2 sp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "handaxe",
+    "name": "Handaxe",
+    "category": "Simple",
+    "kind": "Melee",
+    "damageDice": "1d6",
+    "damageType": "slashing",
+    "properties": [
+      "Light",
+      "Thrown"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "20/60",
+    "ammunition": "",
+    "weight": "2 lb.",
+    "cost": "5 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "javelin",
+    "name": "Javelin",
+    "category": "Simple",
+    "kind": "Melee",
+    "damageDice": "1d6",
+    "damageType": "piercing",
+    "properties": [
+      "Thrown"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "30/120",
+    "ammunition": "",
+    "weight": "2 lb.",
+    "cost": "5 sp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "light-hammer",
+    "name": "Light hammer",
+    "category": "Simple",
+    "kind": "Melee",
+    "damageDice": "1d4",
+    "damageType": "bludgeoning",
+    "properties": [
+      "Light",
+      "Thrown"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "20/60",
+    "ammunition": "",
+    "weight": "2 lb.",
+    "cost": "2 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "mace",
+    "name": "Mace",
+    "category": "Simple",
+    "kind": "Melee",
+    "damageDice": "1d6",
+    "damageType": "bludgeoning",
+    "properties": [],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "4 lb.",
+    "cost": "5 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "quarterstaff",
+    "name": "Quarterstaff",
+    "category": "Simple",
+    "kind": "Melee",
+    "damageDice": "1d6",
+    "damageType": "bludgeoning",
+    "properties": [
+      "Versatile"
+    ],
+    "mastery": "",
+    "versatileDice": "1d8",
+    "range": "",
+    "ammunition": "",
+    "weight": "4 lb.",
+    "cost": "2 sp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "sickle",
+    "name": "Sickle",
+    "category": "Simple",
+    "kind": "Melee",
+    "damageDice": "1d4",
+    "damageType": "slashing",
+    "properties": [
+      "Light"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "2 lb.",
+    "cost": "1 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "spear",
+    "name": "Spear",
+    "category": "Simple",
+    "kind": "Melee",
+    "damageDice": "1d6",
+    "damageType": "piercing",
+    "properties": [
+      "Thrown",
+      "Versatile"
+    ],
+    "mastery": "",
+    "versatileDice": "1d8",
+    "range": "20/60",
+    "ammunition": "",
+    "weight": "3 lb.",
+    "cost": "1 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "crossbow-light",
+    "name": "Crossbow, light",
+    "category": "Simple",
+    "kind": "Ranged",
+    "damageDice": "1d8",
+    "damageType": "piercing",
+    "properties": [
+      "Ammunition",
+      "Loading",
+      "Two-Handed"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "80/320",
+    "ammunition": "Crossbow bolts",
+    "weight": "5 lb.",
+    "cost": "25 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "dart",
+    "name": "Dart",
+    "category": "Simple",
+    "kind": "Ranged",
+    "damageDice": "1d4",
+    "damageType": "piercing",
+    "properties": [
+      "Finesse",
+      "Thrown"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "20/60",
+    "ammunition": "",
+    "weight": "1/4 lb.",
+    "cost": "5 cp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "shortbow",
+    "name": "Shortbow",
+    "category": "Simple",
+    "kind": "Ranged",
+    "damageDice": "1d6",
+    "damageType": "piercing",
+    "properties": [
+      "Ammunition",
+      "Two-Handed"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "80/320",
+    "ammunition": "Arrows",
+    "weight": "2 lb.",
+    "cost": "25 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "sling",
+    "name": "Sling",
+    "category": "Simple",
+    "kind": "Ranged",
+    "damageDice": "1d4",
+    "damageType": "bludgeoning",
+    "properties": [
+      "Ammunition"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "30/120",
+    "ammunition": "Sling bullets",
+    "weight": "—",
+    "cost": "1 sp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "battleaxe",
+    "name": "Battleaxe",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "1d8",
+    "damageType": "slashing",
+    "properties": [
+      "Versatile"
+    ],
+    "mastery": "",
+    "versatileDice": "1d10",
+    "range": "",
+    "ammunition": "",
+    "weight": "4 lb.",
+    "cost": "10 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "flail",
+    "name": "Flail",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "1d8",
+    "damageType": "bludgeoning",
+    "properties": [],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "2 lb.",
+    "cost": "10 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "glaive",
+    "name": "Glaive",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "1d10",
+    "damageType": "slashing",
+    "properties": [
+      "Heavy",
+      "Reach",
+      "Two-Handed"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "6 lb.",
+    "cost": "20 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "greataxe",
+    "name": "Greataxe",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "1d12",
+    "damageType": "slashing",
+    "properties": [
+      "Heavy",
+      "Two-Handed"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "7 lb.",
+    "cost": "30 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "greatsword",
+    "name": "Greatsword",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "2d6",
+    "damageType": "slashing",
+    "properties": [
+      "Heavy",
+      "Two-Handed"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "6 lb.",
+    "cost": "50 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "halberd",
+    "name": "Halberd",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "1d10",
+    "damageType": "slashing",
+    "properties": [
+      "Heavy",
+      "Reach",
+      "Two-Handed"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "6 lb.",
+    "cost": "20 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "lance",
+    "name": "Lance",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "1d12",
+    "damageType": "piercing",
+    "properties": [
+      "Reach"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "6 lb.",
+    "cost": "10 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "longsword",
+    "name": "Longsword",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "1d8",
+    "damageType": "slashing",
+    "properties": [
+      "Versatile"
+    ],
+    "mastery": "",
+    "versatileDice": "1d10",
+    "range": "",
+    "ammunition": "",
+    "weight": "3 lb.",
+    "cost": "15 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "maul",
+    "name": "Maul",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "2d6",
+    "damageType": "bludgeoning",
+    "properties": [
+      "Heavy",
+      "Two-Handed"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "10 lb.",
+    "cost": "10 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "morningstar",
+    "name": "Morningstar",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "1d8",
+    "damageType": "piercing",
+    "properties": [],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "4 lb.",
+    "cost": "15 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "pike",
+    "name": "Pike",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "1d10",
+    "damageType": "piercing",
+    "properties": [
+      "Heavy",
+      "Reach",
+      "Two-Handed"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "18 lb.",
+    "cost": "5 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "rapier",
+    "name": "Rapier",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "1d8",
+    "damageType": "piercing",
+    "properties": [
+      "Finesse"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "2 lb.",
+    "cost": "25 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "scimitar",
+    "name": "Scimitar",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "1d6",
+    "damageType": "slashing",
+    "properties": [
+      "Finesse",
+      "Light"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "3 lb.",
+    "cost": "25 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "shortsword",
+    "name": "Shortsword",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "1d6",
+    "damageType": "piercing",
+    "properties": [
+      "Finesse",
+      "Light"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "2 lb.",
+    "cost": "10 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "trident",
+    "name": "Trident",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "1d6",
+    "damageType": "piercing",
+    "properties": [
+      "Thrown",
+      "Versatile"
+    ],
+    "mastery": "",
+    "versatileDice": "1d8",
+    "range": "20/60",
+    "ammunition": "",
+    "weight": "4 lb.",
+    "cost": "5 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "war-pick",
+    "name": "War pick",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "1d8",
+    "damageType": "piercing",
+    "properties": [],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "2 lb.",
+    "cost": "5 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "warhammer",
+    "name": "Warhammer",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "1d8",
+    "damageType": "bludgeoning",
+    "properties": [
+      "Versatile"
+    ],
+    "mastery": "",
+    "versatileDice": "1d10",
+    "range": "",
+    "ammunition": "",
+    "weight": "2 lb.",
+    "cost": "15 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "whip",
+    "name": "Whip",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "1d4",
+    "damageType": "slashing",
+    "properties": [
+      "Finesse",
+      "Reach"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "3 lb.",
+    "cost": "2 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "blowgun",
+    "name": "Blowgun",
+    "category": "Martial",
+    "kind": "Ranged",
+    "damageDice": "1",
+    "damageType": "piercing",
+    "properties": [
+      "Ammunition",
+      "Loading"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "25/100",
+    "ammunition": "Blowgun needles",
+    "weight": "1 lb.",
+    "cost": "10 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "crossbow-hand",
+    "name": "Crossbow, hand",
+    "category": "Martial",
+    "kind": "Ranged",
+    "damageDice": "1d6",
+    "damageType": "piercing",
+    "properties": [
+      "Ammunition",
+      "Light",
+      "Loading"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "30/120",
+    "ammunition": "Crossbow bolts",
+    "weight": "3 lb.",
+    "cost": "75 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "crossbow-heavy",
+    "name": "Crossbow, heavy",
+    "category": "Martial",
+    "kind": "Ranged",
+    "damageDice": "1d10",
+    "damageType": "piercing",
+    "properties": [
+      "Ammunition",
+      "Heavy",
+      "Loading",
+      "Two-Handed"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "100/400",
+    "ammunition": "Crossbow bolts",
+    "weight": "18 lb.",
+    "cost": "50 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "longbow",
+    "name": "Longbow",
+    "category": "Martial",
+    "kind": "Ranged",
+    "damageDice": "1d8",
+    "damageType": "piercing",
+    "properties": [
+      "Ammunition",
+      "Heavy",
+      "Two-Handed"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "150/600",
+    "ammunition": "Arrows",
+    "weight": "2 lb.",
+    "cost": "50 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "yklwa",
+    "name": "Yklwa",
+    "category": "Simple",
+    "kind": "Melee",
+    "damageDice": "1d8",
+    "damageType": "Piercing",
+    "properties": [
+      "Thrown"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "10/30",
+    "ammunition": "",
+    "weight": "3 lb.",
+    "cost": "1 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "hoopak-a-hoopak-is-a-sturdy-stick-with-a-sling-at-one-end-and-a-pointed-tip-at-the-other",
+    "name": "Hoopak * A hoopak is a sturdy stick with a sling at one end and a pointed tip at the other.",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "1d6",
+    "damageType": "piercing",
+    "properties": [
+      "Ammunition",
+      "Finesse",
+      "Two-Handed"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "40/160",
+    "ammunition": "Sling bullets",
+    "weight": "2 lb.",
+    "cost": "1 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  },
+  {
+    "key": "double-bladed-scimitar",
+    "name": "Double-Bladed Scimitar",
+    "category": "Martial",
+    "kind": "Melee",
+    "damageDice": "2d4",
+    "damageType": "Slashing",
+    "properties": [
+      "Two-Handed"
+    ],
+    "mastery": "",
+    "versatileDice": "",
+    "range": "",
+    "ammunition": "",
+    "weight": "6 lb.",
+    "cost": "100 gp",
+    "url": "https://dnd5e.wikidot.com/weapons"
+  }
+]
