@@ -17,6 +17,8 @@ import {
   Plus,
   LogOut,
   ChevronRight,
+  Eye,
+  EyeClosed,
   ChevronDown,
   Check,
   X,
@@ -231,7 +233,8 @@ function Auth({ onLogin }) {
   const [recovery, setRecovery] = useState(() =>
     location.hash.startsWith("#reset=") ? location.hash.slice(7) : null,
   );
-  const [mode, setMode] = useState("register"),
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [mode, setMode] = useState("login"),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   if (recovery !== null)
@@ -314,22 +317,24 @@ function Auth({ onLogin }) {
           </p>
           <div className="segmented">
             <button
-              className={mode === "register" ? "active" : ""}
-              onClick={() => {
-                setMode("register");
-                setError("");
-              }}
-            >
-              Create account
-            </button>
-            <button
               className={mode === "login" ? "active" : ""}
               onClick={() => {
+                setPasswordVisible(false);
                 setMode("login");
                 setError("");
               }}
             >
               Sign in
+            </button>
+            <button
+              className={mode === "register" ? "active" : ""}
+              onClick={() => {
+                setPasswordVisible(false);
+                setMode("register");
+                setError("");
+              }}
+            >
+              Create account
             </button>
           </div>
           <form onSubmit={submit}>
@@ -352,18 +357,33 @@ function Auth({ onLogin }) {
               required
               maxLength={254}
             />
-            <Field
-              label="Password"
-              name="password"
-              type="password"
-              autoComplete={
-                mode === "register" ? "new-password" : "current-password"
-              }
-              placeholder="At least 10 characters"
-              minLength={10}
-              maxLength={128}
-              required
-            />
+            <div className="password-visibility">
+              <Field
+                label="Password"
+                name="password"
+                type={passwordVisible ? "text" : "password"}
+                autoComplete={
+                  mode === "register" ? "new-password" : "current-password"
+                }
+                placeholder="At least 10 characters"
+                minLength={10}
+                maxLength={128}
+                required
+              />
+              <button
+                type="button"
+                className="password-toggle"
+                aria-label={passwordVisible ? "Hide password" : "Show password"}
+                aria-pressed={passwordVisible}
+                onClick={() => setPasswordVisible((value) => !value)}
+              >
+                {passwordVisible ? (
+                  <Eye size={18} aria-hidden="true" />
+                ) : (
+                  <EyeClosed size={18} aria-hidden="true" />
+                )}
+              </button>
+            </div>
             {error && (
               <p className="error" role="alert">
                 {error}
@@ -379,7 +399,11 @@ function Auth({ onLogin }) {
             </button>
           </form>
           {mode === "login" && (
-            <button type="button" onClick={() => setRecovery("")}>
+            <button
+              className="forgot-password"
+              type="button"
+              onClick={() => setRecovery("")}
+            >
               Forgot password?
             </button>
           )}

@@ -17,6 +17,8 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   const origin = `http://127.0.0.1:${server.address().port}`;
   await page.goto(origin);
+  await page.getByRole("button", { name: "Return to your characters" }).waitFor();
+  await page.getByRole("button", { name: "Create account", exact: true }).click();
   assert.equal(
     await page.getByRole("button", { name: "Forgot password?" }).count(),
     0,
