@@ -366,6 +366,11 @@ textarea {
   color: var(--ink);
   box-shadow: 0 1px 5px #243c3310;
 }
+.forgot-password {
+  margin-top: 6px;
+  border-radius: 6px;
+}
+
 .auth-note {
   display: flex;
   align-items: center;
@@ -2978,4 +2983,117 @@ textarea {
 .wiki-browser textarea {
   width: 100%;
   margin-bottom: 12px;
+}
+
+.password-visibility {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.password-visibility .field {
+  display: contents;
+}
+.password-visibility input {
+  grid-area: 2 / 1;
+  padding-right: 52px;
+}
+.password-toggle {
+  grid-area: 2 / 1;
+  align-self: center;
+  justify-self: end;
+  margin-right: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.profile-menu {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+}
+.profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.profile-trigger .avatar {
+  flex-shrink: 0;
+}
+.profile-popup {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 0;
+  z-index: 30;
+  min-width: 190px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  box-shadow: 0 8px 24px #0003;
+}
+.profile-popup button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.profile-popup button:hover {
+  background: var(--line);
+}
+@media (max-width: 650px) {
+  .profile-details {
+    display: none;
+  }
+  .profile-popup {
+    top: calc(100% + 12px);
+    bottom: auto;
+    left: auto;
+    right: 0;
+  }
+}
+
+:root[data-theme="dark"] .profile-popup {
+  background: #24332e;
+  color: #e5e9e1;
+}
+
+.bug-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: #b83d36;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.profile-popup .bug-count {
+  margin-left: auto;
 }
