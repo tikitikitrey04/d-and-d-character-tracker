@@ -1,3 +1,4 @@
+import PortraitUpload from "./PortraitUpload.jsx";
 import Recovery from "./Recovery.jsx";
 import RecordEditor from "./RecordEditor.jsx";
 import PointBuy from "./PointBuy.jsx";
@@ -1189,6 +1190,7 @@ function RecordList({ title, items, onChange, type, addForm, character }) {
   );
 }
 function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
+  const appearanceId = useId();
   const { classes } = useRules();
   const [c, setC] = useState(() => normalizeCharacterSlots(character)),
     [tab, setTab] = useState("Overview"),
@@ -1355,8 +1357,14 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
       )}
       <section className="character-banner">
         <div className={`portrait ${c.class.toLowerCase()}`}>
-          <Sword size={44} strokeWidth={1} />
-          <span>✦</span>
+          {c.portrait ? (
+            <img src={c.portrait} alt={`${c.name} portrait`} />
+          ) : (
+            <>
+              <Sword size={44} strokeWidth={1} />
+              <span>✦</span>
+            </>
+          )}
         </div>
         <div>
           <p className="eyebrow">
@@ -1893,15 +1901,25 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
                   onChange={(v) => set("xp", v)}
                 />
               </div>
-              <Field label="Appearance & personality">
+              <div className="field appearance-field">
+                <div className="appearance-heading">
+                  <label htmlFor={appearanceId}>
+                    Appearance &amp; personality
+                  </label>
+                  <PortraitUpload
+                    value={c.portrait}
+                    onChange={(value) => set("portrait", value)}
+                  />
+                </div>
                 <textarea
+                  id={appearanceId}
                   rows={3}
                   maxLength={200}
                   value={c.appearance}
                   onChange={(e) => set("appearance", e.target.value)}
                   placeholder="What makes this character unmistakably yours?"
                 />
-              </Field>
+              </div>
             </section>
             <RuleSuggestions
               id="sheet-subclasses"
@@ -2495,7 +2513,11 @@ function App() {
                     onClick={() => setSelected(c)}
                   >
                     <div className={`card-portrait ${c.class.toLowerCase()}`}>
-                      <Sword size={58} strokeWidth={0.8} />
+                      {c.portrait ? (
+                        <img src={c.portrait} alt={`${c.name} portrait`} />
+                      ) : (
+                        <Sword size={58} strokeWidth={0.8} />
+                      )}
                       <span className="level-badge">LEVEL {c.level}</span>
                       <span className="card-star">✦</span>
                     </div>
