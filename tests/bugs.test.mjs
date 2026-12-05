@@ -57,6 +57,7 @@ test("reports validate input, enforce player privacy and admin permissions, pers
       ["POST", "/bugs"],
       ["GET", "/bugs"],
       ["GET", "/admin/bugs"],
+      ["GET", "/admin/bugs/count"],
       ["PATCH", "/admin/bugs/nope"],
     ])
       assert.equal(
@@ -142,6 +143,10 @@ test("reports validate input, enforce player privacy and admin permissions, pers
         .reporter,
       "Alice",
     );
+    assert.equal(
+      (await request("/admin/bugs/count", { cookie: alice.cookie })).status,
+      403,
+    );
     for (const status of ["in_progress", "resolved", "open"]) {
       const updated = await request(`/admin/bugs/${created.data.id}`, {
         cookie: admin.cookie,
@@ -149,6 +154,11 @@ test("reports validate input, enforce player privacy and admin permissions, pers
         body: { status },
       });
       assert.equal(updated.status, 200);
+      assert.equal(
+        (await request("/admin/bugs/count", { cookie: admin.cookie })).data
+          .count,
+        status === "open" ? 1 : 0,
+      );
       assert.equal(
         (await request("/bugs", { cookie: alice.cookie })).data.reports[0]
           .status,
@@ -273,4 +283,88 @@ test("reports validate input, enforce player privacy and admin permissions, pers
     for (const file of readdirSync(dir)) unlinkSync(join(dir, file));
     rmdirSync(dir);
   }
+});
+
+test("bug notifications reach each admin privately and delivery failure preserves reports", async (t) => {
+  const sent = [];
+  const { app, db, audit } = createApp({
+    databasePath: ":memory:",
+    secureCookies: false,
+    bugEmailEnabled: true,
+    sendBugEmail: async (mail) => {
+      sent.push(mail);
+      if (mail.to === "second@example.com") throw Error("provider-secret");
+    },
+  });
+  const server = app.listen(0, "127.0.0.1");
+  await new Promise((resolve) => server.once("listening", resolve));
+  t.after(async () => {
+    await new Promise((resolve) => server.close(resolve));
+    db.close();
+  });
+  const post = async (path, body, cookie) => {
+    const response = await fetch(
+      `http://127.0.0.1:${server.address().port}/api${path}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Keeper-Request": "1",
+          ...(cookie ? { Cookie: cookie } : {}),
+        },
+        body: JSON.stringify(body),
+      },
+    );
+    return {
+      status: response.status,
+      data: await response.json(),
+      cookie: response.headers.get("set-cookie")?.split(";")[0],
+    };
+  };
+  const register = (email) =>
+    post("/auth/register", {
+      name: "Tester",
+      email,
+      password: "test-password",
+    });
+  const reporter = await register("reporter@example.com");
+  await register("first@example.com");
+  await register("second@example.com");
+  const report = {
+    title: "Email test",
+    description: "Bug details <b>plain text</b>",
+    steps: "Open the page",
+  };
+  assert.equal((await post("/bugs", report, reporter.cookie)).status, 201);
+  assert.equal(sent.length, 0);
+  setAdmin(db, "first@example.com", true, audit);
+  setAdmin(db, "second@example.com", true, audit);
+  assert.equal((await post("/bugs", {}, reporter.cookie)).status, 400);
+  assert.equal(sent.length, 0);
+  const created = await post("/bugs", report, reporter.cookie);
+  assert.equal(created.status, 201);
+  assert.deepEqual(sent.map((mail) => mail.to).sort(), [
+    "first@example.com",
+    "second@example.com",
+  ]);
+  for (const mail of sent) {
+    for (const detail of [
+      report.title,
+      report.description,
+      report.steps,
+      "reporter@example.com",
+      created.data.id,
+    ])
+      assert.ok(mail.text.includes(detail));
+    assert.ok(!mail.text.includes("second@example.com"));
+  }
+  assert.equal(
+    db.prepare("SELECT COUNT(*) AS count FROM bug_reports").get().count,
+    2,
+  );
+  const logs = JSON.stringify(db.prepare("SELECT * FROM audit_logs").all());
+  assert.ok(logs.includes("bug.notification.delivery_failed"));
+  assert.ok(
+    !logs.includes("provider-secret") && !logs.includes(report.description),
+  );
 });

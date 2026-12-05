@@ -229,6 +229,123 @@ function Brand() {
     </div>
   );
 }
+function ProfileMenu({ user, onNavigate }) {
+  const [open, setOpen] = useState(false);
+  const [bugCount, setBugCount] = useState(0);
+  useEffect(() => {
+    if (!user.isAdmin) return;
+    let active = true;
+    async function refresh() {
+      try {
+        const data = await api("/admin/bugs/count");
+        if (active) setBugCount(data.count);
+      } catch {
+        /* Keep navigation available if the count cannot be loaded. */
+      }
+    }
+    refresh();
+    const timer = setInterval(refresh, 60000);
+    window.addEventListener("bugs-updated", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener("bugs-updated", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [user.isAdmin, open]);
+  const badge =
+    user.isAdmin && bugCount > 0 ? (
+      <span className="bug-count" aria-label={`${bugCount} open bugs`}>
+        {bugCount}
+      </span>
+    ) : null;
+  const container = useRef(null);
+  const trigger = useRef(null);
+  const id = useId();
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event) => {
+      if (!container.current?.contains(event.target)) setOpen(false);
+    };
+    const escape = (event) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+  return (
+    <section
+      className="profile-menu"
+      ref={container}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
+      <button
+        className="profile-trigger"
+        ref={trigger}
+        aria-label={`User menu for ${user.name}${user.isAdmin && bugCount > 0 ? `, ${bugCount} open bugs` : ""}`}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span className="avatar">{user.name.charAt(0).toUpperCase()}</span>
+        <span className="profile-details">
+          <strong>{user.name}</strong>
+          <small>{user.isAdmin ? "Administrator" : "Adventurer"}</small>
+        </span>
+        {badge}
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      {open && (
+        <div
+          id={id}
+          className="profile-popup"
+          role="group"
+          aria-label="Account options"
+        >
+          <button
+            onClick={() => {
+              setOpen(false);
+              onNavigate("account");
+            }}
+          >
+            <Shield size={16} /> Account settings
+          </button>
+          {user.isAdmin && (
+            <>
+              <button
+                onClick={() => {
+                  setOpen(false);
+                  onNavigate("logs");
+                }}
+              >
+                <ScrollText size={16} /> Admin logs
+              </button>
+              <button
+                onClick={() => {
+                  setOpen(false);
+                  onNavigate("bugs");
+                }}
+              >
+                <Bug size={16} /> Admin bugs {badge}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Auth({ onLogin }) {
   const [recovery, setRecovery] = useState(() =>
     location.hash.startsWith("#reset=") ? location.hash.slice(7) : null,
@@ -2085,24 +2202,7 @@ function App() {
         >
           <Users size={18} /> My characters<span>{characters.length}</span>
         </button>
-        {user.isAdmin && (
-          <button
-            className={`sidebar-link ${page === "logs" ? "active" : ""}`}
-            onClick={() => {
-              if (
-                selected &&
-                !window.confirm(
-                  "Open logs? Unsaved sheet changes will be discarded.",
-                )
-              )
-                return;
-              setSelected(null);
-              setPage("logs");
-            }}
-          >
-            <ScrollText size={18} /> Admin logs
-          </button>
-        )}
+
         <button
           className={`sidebar-link ${page === "report" ? "active" : ""}`}
           onClick={() => {
@@ -2119,40 +2219,7 @@ function App() {
         >
           <Bug size={18} /> Report a bug
         </button>
-        {user.isAdmin && (
-          <button
-            className={`sidebar-link ${page === "bugs" ? "active" : ""}`}
-            onClick={() => {
-              if (
-                selected &&
-                !window.confirm(
-                  "Open bug reports? Unsaved sheet changes will be discarded.",
-                )
-              )
-                return;
-              setSelected(null);
-              setPage("bugs");
-            }}
-          >
-            <Bug size={18} /> Admin bugs
-          </button>
-        )}
-        <button
-          className={`sidebar-link ${page === "account" ? "active" : ""}`}
-          onClick={() => {
-            if (
-              selected &&
-              !window.confirm(
-                "Open account settings? Unsaved sheet changes will be discarded.",
-              )
-            )
-              return;
-            setSelected(null);
-            setPage("account");
-          }}
-        >
-          <Shield size={18} /> Account settings
-        </button>
+
         <button
           className={`sidebar-link ${page === "help" ? "active" : ""}`}
           onClick={() => {
@@ -2205,30 +2272,20 @@ function App() {
           <ThemeToggle />
         </div>
         <div className="user-block">
-          {user.isAdmin && (
-            <button
-              className="icon-button admin-mobile"
-              aria-label="Admin logs"
-              onClick={() => {
-                if (
-                  selected &&
-                  !window.confirm(
-                    "Open logs? Unsaved sheet changes will be discarded.",
-                  )
+          <ProfileMenu
+            user={user}
+            onNavigate={(destination) => {
+              if (
+                selected &&
+                !window.confirm(
+                  `Open ${destination === "account" ? "account settings" : destination === "logs" ? "admin logs" : "admin bugs"}? Unsaved sheet changes will be discarded.`,
                 )
-                  return;
-                setSelected(null);
-                setPage("logs");
-              }}
-            >
-              <ScrollText size={17} />
-            </button>
-          )}
-          <div className="avatar">{user.name.charAt(0).toUpperCase()}</div>
-          <div>
-            <strong>{user.name}</strong>
-            <small>{user.isAdmin ? "Administrator" : "Adventurer"}</small>
-          </div>
+              )
+                return;
+              setSelected(null);
+              setPage(destination);
+            }}
+          />
           <button
             className="icon-button"
             aria-label="Sign out"
