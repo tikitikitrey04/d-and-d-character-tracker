@@ -44,6 +44,7 @@ try {
   );
   await page.reload();
   await page.getByRole("button", { name: /Portrait Hero/ }).click();
+  await page.getByRole("button", { name: "Features", exact: true }).click();
   const data = await page.evaluate(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 1000;
@@ -53,13 +54,11 @@ try {
     ctx.fillRect(0, 0, 1000, 800);
     return canvas.toDataURL("image/png").split(",")[1];
   });
-  await page
-    .getByLabel("Character photo", { exact: true })
-    .setInputFiles({
-      name: "portrait.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(data, "base64"),
-    });
+  await page.getByLabel("Character photo", { exact: true }).setInputFiles({
+    name: "portrait.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(data, "base64"),
+  });
   await page.getByRole("button", { name: "Replace photo" }).waitFor();
   await page.getByText("All changes saved", { exact: true }).waitFor();
   await page.reload();
@@ -81,6 +80,7 @@ try {
     }),
     false,
   );
+  await page.getByRole("button", { name: "Features", exact: true }).click();
   await page.getByRole("button", { name: "Remove photo" }).click();
   await page.getByText("All changes saved", { exact: true }).waitFor();
   assert.equal(

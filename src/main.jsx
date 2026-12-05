@@ -1190,6 +1190,7 @@ function RecordList({ title, items, onChange, type, addForm, character }) {
   );
 }
 function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
+  const appearanceId = useId();
   const { classes } = useRules();
   const [c, setC] = useState(() => normalizeCharacterSlots(character)),
     [tab, setTab] = useState("Overview"),
@@ -1380,10 +1381,6 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
           <Dices size={16} /> 5E · 2024
         </div>
       </section>
-      <PortraitUpload
-        value={c.portrait}
-        onChange={(value) => set("portrait", value)}
-      />
       <nav className="sheet-tabs" aria-label="Character sections">
         {tabs.map(([name, Icon]) => (
           <button
@@ -1904,15 +1901,25 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
                   onChange={(v) => set("xp", v)}
                 />
               </div>
-              <Field label="Appearance & personality">
+              <div className="field appearance-field">
+                <div className="appearance-heading">
+                  <label htmlFor={appearanceId}>
+                    Appearance &amp; personality
+                  </label>
+                  <PortraitUpload
+                    value={c.portrait}
+                    onChange={(value) => set("portrait", value)}
+                  />
+                </div>
                 <textarea
+                  id={appearanceId}
                   rows={3}
                   maxLength={200}
                   value={c.appearance}
                   onChange={(e) => set("appearance", e.target.value)}
                   placeholder="What makes this character unmistakably yours?"
                 />
-              </Field>
+              </div>
             </section>
             <RuleSuggestions
               id="sheet-subclasses"
