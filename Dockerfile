@@ -24,6 +24,7 @@ COPY --from=build --chown=node:node /app/dist ./dist
 COPY --chown=node:node package.json ./
 COPY --chown=node:node server ./server
 COPY --chown=node:node shared ./shared
+COPY --chown=node:node src/data/mechanics-2014.json ./src/data/mechanics-2014.json
 RUN mkdir -p /app/data && chown node:node /app/data
 USER node
 EXPOSE 3001
