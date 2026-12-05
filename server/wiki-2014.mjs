@@ -344,3 +344,19 @@ export function parseBackground2014(html, key) {
     gold,
   };
 }
+
+export function parseLineages2014(html) {
+  const records = parseLinks(
+    html,
+    "Species",
+    (path) => /^\/lineage:[a-z0-9-]+$/i.test(path),
+    "#page-content table a[href]",
+    origin,
+  ).map((entry) => ({
+    ...entry,
+    name: /-ua(?:-|$)/i.test(entry.key) ? `${entry.name} (UA)` : entry.name,
+  }));
+  if (records.length < 60)
+    throw Error("2014 lineage index is incomplete or its format changed.");
+  return records;
+}

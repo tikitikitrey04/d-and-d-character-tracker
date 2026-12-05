@@ -148,7 +148,7 @@ try {
     await page.getByLabel("Character name", { exact: true }).inputValue(),
     "Wizard hero",
   );
-  await page.getByLabel("Species", { exact: true }).fill("Elf");
+  await page.getByLabel("Species", { exact: true }).selectOption("Elf");
   await next();
   await next();
   assert.equal(
