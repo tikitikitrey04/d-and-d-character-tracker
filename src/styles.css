@@ -3097,3 +3097,29 @@ textarea {
 .profile-popup .bug-count {
   margin-left: auto;
 }
+
+.portrait > img,
+.card-portrait > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.portrait-upload {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -12px 0 24px;
+}
+.portrait-upload small {
+  color: var(--muted);
+}
+.portrait-upload .error {
+  width: 100%;
+}
+@media print {
+  .portrait-upload {
+    display: none;
+  }
+}

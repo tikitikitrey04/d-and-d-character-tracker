@@ -90,6 +90,7 @@ export function blankCharacter() {
     languages: "",
     equipmentProficiencies: "",
     appearance: "",
+    portrait: "",
     xp: 0,
   };
 }
@@ -114,6 +115,14 @@ export function validateCharacter(c, allowedClasses = classes) {
       "equipmentProficiencies",
       "appearance",
     ].every((k) => str(c[k]))
+  )
+    return false;
+  if (
+    c.portrait !== undefined &&
+    c.portrait !== "" &&
+    (typeof c.portrait !== "string" ||
+      c.portrait.length > 600000 ||
+      !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(c.portrait))
   )
     return false;
   if (!["features", "notes"].every((k) => str(c[k], 20000))) return false;

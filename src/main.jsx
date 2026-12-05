@@ -1,3 +1,4 @@
+import PortraitUpload from "./PortraitUpload.jsx";
 import Recovery from "./Recovery.jsx";
 import RecordEditor from "./RecordEditor.jsx";
 import PointBuy from "./PointBuy.jsx";
@@ -1355,8 +1356,14 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
       )}
       <section className="character-banner">
         <div className={`portrait ${c.class.toLowerCase()}`}>
-          <Sword size={44} strokeWidth={1} />
-          <span>✦</span>
+          {c.portrait ? (
+            <img src={c.portrait} alt={`${c.name} portrait`} />
+          ) : (
+            <>
+              <Sword size={44} strokeWidth={1} />
+              <span>✦</span>
+            </>
+          )}
         </div>
         <div>
           <p className="eyebrow">
@@ -1373,6 +1380,10 @@ function Sheet({ character, onSave, onBack, onDelete, onArchive }) {
           <Dices size={16} /> 5E · 2024
         </div>
       </section>
+      <PortraitUpload
+        value={c.portrait}
+        onChange={(value) => set("portrait", value)}
+      />
       <nav className="sheet-tabs" aria-label="Character sections">
         {tabs.map(([name, Icon]) => (
           <button
@@ -2495,7 +2506,11 @@ function App() {
                     onClick={() => setSelected(c)}
                   >
                     <div className={`card-portrait ${c.class.toLowerCase()}`}>
-                      <Sword size={58} strokeWidth={0.8} />
+                      {c.portrait ? (
+                        <img src={c.portrait} alt={`${c.name} portrait`} />
+                      ) : (
+                        <Sword size={58} strokeWidth={0.8} />
+                      )}
                       <span className="level-badge">LEVEL {c.level}</span>
                       <span className="card-star">✦</span>
                     </div>
