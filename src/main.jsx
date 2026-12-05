@@ -378,9 +378,11 @@ function Auth({ onLogin }) {
               <ChevronRight size={17} />
             </button>
           </form>
-          <button type="button" onClick={() => setRecovery("")}>
-            Forgot password?
-          </button>
+          {mode === "login" && (
+            <button type="button" onClick={() => setRecovery("")}>
+              Forgot password?
+            </button>
+          )}
           <p className="auth-note">
             <Shield size={14} /> Private sheets. Saved progress. More time for
             adventure.
