@@ -366,6 +366,11 @@ textarea {
   color: var(--ink);
   box-shadow: 0 1px 5px #243c3310;
 }
+.forgot-password {
+  margin-top: 6px;
+  border-radius: 6px;
+}
+
 .auth-note {
   display: flex;
   align-items: center;
@@ -2978,4 +2983,33 @@ textarea {
 .wiki-browser textarea {
   width: 100%;
   margin-bottom: 12px;
+}
+
+.password-visibility {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.password-visibility .field {
+  display: contents;
+}
+.password-visibility input {
+  grid-area: 2 / 1;
+  padding-right: 52px;
+}
+.password-toggle {
+  grid-area: 2 / 1;
+  align-self: center;
+  justify-self: end;
+  margin-right: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
 }
