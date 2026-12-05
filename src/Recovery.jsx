@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 
 export default function Recovery({ token, onBack }) {
   const [busy, setBusy] = useState(false);
