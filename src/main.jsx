@@ -1,3 +1,4 @@
+import CatalogChoice from "./CatalogChoice.jsx";
 import { applyStarting2014 } from "../shared/starting-2014.mjs";
 import { pointBuy2014 } from "../shared/legacy2014.mjs";
 import { editions, characterEdition, is2014 } from "../shared/editions.mjs";
@@ -557,7 +558,7 @@ function Creator(props) {
 }
 function CreatorForm({ onClose, onCreate, edition, onEdition }) {
   const rules = useRules();
-  const { classes } = rules;
+  const { classes, entries } = rules;
   const modalRef = useRef(null);
   useEffect(() => {
     const previous = document.activeElement;
@@ -628,6 +629,7 @@ function CreatorForm({ onClose, onCreate, edition, onEdition }) {
       if (
         page === 1 &&
         (!draft.name.trim() ||
+          !draft.class.trim() ||
           !draft.species.trim() ||
           (abilityMethod === "point-buy" &&
             !is2014(draft) &&
@@ -787,16 +789,30 @@ function CreatorForm({ onClose, onCreate, edition, onEdition }) {
                   autoFocus
                 />
                 <div className="form-grid">
-                  <Field label="Class">
-                    <select
-                      value={draft.class}
-                      onChange={(e) => set("class", e.target.value)}
-                    >
-                      {classes.map((v) => (
-                        <option key={v}>{v}</option>
-                      ))}
-                    </select>
-                  </Field>
+                  <CatalogChoice
+                    label="Class"
+                    value={draft.class}
+                    options={classes}
+                    custom={!!draft.customClass}
+                    required
+                    maxLength={80}
+                    onChange={(value, custom) => {
+                      setDraft((previous) => ({
+                        ...previous,
+                        class: value,
+                        customClass: custom,
+                      }));
+                      setKitSelection({});
+                      if (custom) setIncludeStartingKit(false);
+                    }}
+                  >
+                    {draft.customClass && (
+                      <small className="helper">
+                        Set spell slots, preparation limits, proficiency, and
+                        starting equipment manually for your homebrew class.
+                      </small>
+                    )}
+                  </CatalogChoice>
                   <NumberField
                     label="Level"
                     value={draft.level}
@@ -804,12 +820,30 @@ function CreatorForm({ onClose, onCreate, edition, onEdition }) {
                     min={1}
                     max={20}
                   />
-                  <Field
+                  <CatalogChoice
                     label={is2014(draft) ? "Race / lineage" : "Species"}
-                    list="creator-species"
                     value={draft.species}
-                    onChange={(e) => set("species", e.target.value)}
-                    maxLength={200}
+                    options={entries
+                      .filter((entry) => entry.category === "Species")
+                      .map((entry) => entry.name)
+                      .concat(
+                        is2014(draft)
+                          ? ["Human"]
+                          : [
+                              "Aasimar",
+                              "Dragonborn",
+                              "Dwarf",
+                              "Elf",
+                              "Gnome",
+                              "Goliath",
+                              "Halfling",
+                              "Human",
+                              "Orc",
+                              "Tiefling",
+                            ],
+                      )}
+                    required
+                    onChange={(value) => set("species", value)}
                   />
                   <BackgroundPicker
                     edition={draft.edition}
@@ -846,6 +880,7 @@ function CreatorForm({ onClose, onCreate, edition, onEdition }) {
                     <input
                       type="checkbox"
                       checked={includeStartingKit}
+                      disabled={draft.customClass}
                       onChange={(e) => setIncludeStartingKit(e.target.checked)}
                     />
                     Include starting equipment and gold
@@ -1911,8 +1946,17 @@ function SheetContent({ character, onSave, onBack, onDelete, onArchive }) {
                 <Field label="Class">
                   <select
                     value={c.class}
-                    onChange={(e) => set("class", e.target.value)}
+                    onChange={(e) =>
+                      setC((previous) => ({
+                        ...previous,
+                        class: e.target.value,
+                        customClass: false,
+                      }))
+                    }
                   >
+                    {c.customClass && !classes.includes(c.class) && (
+                      <option value={c.class}>{c.class} (custom)</option>
+                    )}
                     {classes.map((s) => (
                       <option key={s}>{s}</option>
                     ))}

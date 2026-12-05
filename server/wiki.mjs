@@ -1,4 +1,4 @@
-import { build2014Catalog } from "./wiki-2014.mjs";
+import { build2014Catalog, parseLineages2014 } from "./wiki-2014.mjs";
 import { load } from "cheerio";
 import { mkdir, readFile, writeFile, rename } from "node:fs/promises";
 import { join } from "node:path";
@@ -348,6 +348,9 @@ export function createWikiStore({
           spells,
           weapons,
           mechanics,
+          ...(origin === "https://dnd5e.wikidot.com"
+            ? { lineageIndexVersion: 1 }
+            : {}),
           entries: [...unique.values()].sort((a, b) =>
             a.name.localeCompare(b.name),
           ),
@@ -385,7 +388,39 @@ export function createWikiStore({
       /* First startup has no snapshot. */
     }
     if (automatic) {
-      if (!catalog || Date.now() - Date.parse(catalog.updatedAt) >= intervalMs)
+      // Older snapshots filtered out /lineage:* links. Repair just this index
+      // before serving the saved catalog instead of waiting for its daily TTL.
+      if (
+        catalog &&
+        origin === "https://dnd5e.wikidot.com" &&
+        (catalog.lineageIndexVersion !== 1 ||
+          catalog.entries.filter((entry) => entry.category === "Species")
+            .length < 60)
+      ) {
+        try {
+          const lineages = parseLineages2014(await get(`${origin}/lineage`));
+          const repaired = {
+            ...catalog,
+            lineageIndexVersion: 1,
+            entries: [
+              ...catalog.entries.filter(
+                (entry) => entry.category !== "Species",
+              ),
+              ...lineages,
+            ].sort((a, b) => a.name.localeCompare(b.name)),
+          };
+          await save(file, repaired);
+          catalog = repaired;
+        } catch (e) {
+          error = e.message;
+        }
+      }
+      if (
+        !catalog ||
+        Date.now() - Date.parse(catalog.updatedAt) >= intervalMs ||
+        (origin === "https://dnd5e.wikidot.com" &&
+          catalog.lineageIndexVersion !== 1)
+      )
         void refresh();
       timer = setInterval(() => void refresh(), intervalMs);
       timer.unref();

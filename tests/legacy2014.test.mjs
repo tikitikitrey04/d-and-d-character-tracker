@@ -1,3 +1,4 @@
+import lineageIndex from "./fixtures/lineages-2014.json" with { type: "json" };
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -23,6 +24,7 @@ import { makeWeapon } from "../shared/weapon-catalog.mjs";
 import { pointBuy2014 } from "../shared/legacy2014.mjs";
 import { applyStarting2014 } from "../shared/starting-2014.mjs";
 import {
+  parseLineages2014,
   parseClass2014,
   parseSpells2014,
   parseWeapons2014,
@@ -276,7 +278,10 @@ test("2014 store caches separately and rejects references from the other edition
           path === "/rogue:arcane-trickster"
         )
           return classPage();
-        if (path === "/lineage") return wrap('<a href="/human">Human</a>');
+        if (path === "/lineage")
+          return wrap(
+            `<table>${lineageIndex.map((entry) => `<tr><td><a href="${entry.href}">${entry.name}</a></td></tr>`).join("")}</table>`,
+          );
         return wrap(
           "<table><tr><th>Name</th><th>Cost</th></tr><tr><td>Rope</td><td>1 gp</td></tr></table>",
         );
@@ -442,4 +447,84 @@ test("reference downloads follow moved pages only within the selected Wikidot or
   t.after(() => unsafe.stop());
   await unsafe.init({ automatic: false });
   await assert.rejects(unsafe.page(url), /redirect rejected/i);
+});
+
+test("the complete lineage table includes all categories and distinct UA variants", () => {
+  const html = wrap(
+    `<a href="/">Unearthed Arcana</a><a href="#toc1">Index</a><table>${lineageIndex.map((entry) => `<tr><td><a href="${entry.href}">${entry.name}</a></td></tr>`).join("")}</table>`,
+  );
+  const entries = parseLineages2014(html);
+  assert.equal(entries.length, 83);
+  for (const name of [
+    "Half-Elf",
+    "Fairy",
+    "Genasi (Air)",
+    "Goblin",
+    "Warforged",
+    "Dhampir",
+    "Astral Elf",
+    "Leonin",
+    "Glitchling (UA)",
+    "Autognome",
+    "Autognome (UA)",
+  ])
+    assert.ok(
+      entries.some((entry) => entry.name === name),
+      name,
+    );
+  assert.ok(entries.every((entry) => entry.key.startsWith("lineage:")));
+  assert.throws(
+    () =>
+      parseLineages2014(
+        wrap(
+          '<table><tr><td><a href="/lineage:human">Human</a></td></tr></table>',
+        ),
+      ),
+    /incomplete/,
+  );
+});
+
+test("a fresh but incomplete saved 2014 catalog repairs its lineage index immediately", async (t) => {
+  const { writeFile, readFile } = await import("node:fs/promises");
+  const directory = await mkdtemp(join(tmpdir(), "keeper2014-lineages-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const now = new Date().toISOString();
+  await writeFile(
+    join(directory, "catalog.json"),
+    JSON.stringify({
+      source: "https://dnd5e.wikidot.com",
+      updatedAt: now,
+      spells: [],
+      weapons: [],
+      entries: [{ key: "", category: "Species", name: "Unearthed Arcana" }],
+    }),
+  );
+  const requested = [];
+  const store = createWikiStore({
+    origin: "https://dnd5e.wikidot.com",
+    directory,
+    delayMs: 0,
+    fetcher: async (url) => {
+      requested.push(url);
+      return new Response(
+        wrap(
+          `<table>${lineageIndex.map((entry) => `<tr><td><a href="${entry.href}">${entry.name}</a></td></tr>`).join("")}</table>`,
+        ),
+      );
+    },
+  });
+  t.after(() => store.stop());
+  await store.init();
+  assert.deepEqual(requested, ["https://dnd5e.wikidot.com/lineage"]);
+  assert.equal(
+    store.snapshot().entries.filter((entry) => entry.category === "Species")
+      .length,
+    83,
+  );
+  assert.equal(store.snapshot().updatedAt, now);
+  assert.equal(
+    JSON.parse(await readFile(join(directory, "catalog.json"), "utf8"))
+      .lineageIndexVersion,
+    1,
+  );
 });

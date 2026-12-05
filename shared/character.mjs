@@ -51,6 +51,7 @@ export function blankCharacter() {
     name: "",
     edition: DEFAULT_EDITION,
     class: "Fighter",
+    customClass: false,
     subclass: "",
     species: "Human",
     size: "Medium",
@@ -106,7 +107,16 @@ export function validateCharacter(c, allowedClasses = classes) {
     !str(c.name, 80) ||
     !c.name.trim() ||
     (!allowedClasses.includes(c.class) &&
-      !(c.edition === "5e-2014" && c.class === "Artificer")) ||
+      !(c.edition === "5e-2014" && c.class === "Artificer") &&
+      !(
+        c.customClass === true &&
+        str(c.class, 80) &&
+        c.class.trim() &&
+        !Object.hasOwn(Object.prototype, c.class.trim()) &&
+        !["__proto__", "constructor", "prototype"].includes(
+          c.class.trim().toLowerCase(),
+        )
+      )) ||
     !int(c.level, 1, 20)
   )
     return false;
@@ -134,6 +144,8 @@ export function validateCharacter(c, allowedClasses = classes) {
     c.size !== undefined &&
     !["Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan"].includes(c.size)
   )
+    return false;
+  if (c.customClass !== undefined && typeof c.customClass !== "boolean")
     return false;
   if (!["features", "notes"].every((k) => str(c[k], 20000))) return false;
   if (

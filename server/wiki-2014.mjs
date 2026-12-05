@@ -233,15 +233,6 @@ export async function build2014Catalog(get) {
   entries.push(
     ...links(home, "Backgrounds", (p) => p.startsWith("/background:")),
     ...links(home, "Feats", (p) => p.startsWith("/feat:")),
-    ...links(
-      home,
-      "Species",
-      (p) =>
-        !p.includes(":") &&
-        /\/(?:dragonborn|dwarf|elf|gnome|half-elf|half-orc|halfling|human|tiefling)$/.test(
-          p,
-        ),
-    ),
     ...links(home, "Class options", (p) =>
       /^\/(?:eldritch-invocation|fighting-style|artificer-infusion|metamagic):/.test(
         p,
@@ -249,13 +240,7 @@ export async function build2014Catalog(get) {
     ),
   );
   const lineage = await get(origin + "/lineage");
-  entries.push(
-    ...links(
-      lineage,
-      "Species",
-      (p) => p !== "/lineage" && !/^\/(?:spells|system):/.test(p),
-    ),
-  );
+  entries.push(...parseLineages2014(lineage));
   const spells = parseSpells2014(await get(origin + "/spells"));
   for (const name of [
     "Artificer",
@@ -343,4 +328,20 @@ export function parseBackground2014(html, key) {
     equipment,
     gold,
   };
+}
+
+export function parseLineages2014(html) {
+  const records = parseLinks(
+    html,
+    "Species",
+    (path) => /^\/lineage:[a-z0-9-]+$/i.test(path),
+    "#page-content table a[href]",
+    origin,
+  ).map((entry) => ({
+    ...entry,
+    name: /-ua(?:-|$)/i.test(entry.key) ? `${entry.name} (UA)` : entry.name,
+  }));
+  if (records.length < 60)
+    throw Error("2014 lineage index is incomplete or its format changed.");
+  return records;
 }

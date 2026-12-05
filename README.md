@@ -332,3 +332,9 @@ The character creator supports **D&D 5e (2024)** and **D&D 5e (2014)**. The edit
 As in 2024, reference text does not execute rules: HP, feature grants, situational effects, multiclassing, action counts, and spell/weapon exceptions are managed on the sheet. Full descriptions load on demand and include source links. Special weapons whose behavior cannot be represented by the numeric damage model remain available as source references/custom entries.
 
 To manually refresh the 2014 catalog, run `npm run update:wiki -- 5e-2014` with the server stopped. To regenerate the bundled mechanical progression and core background metadata from Wikidot before rebuilding, run `node scripts/update-2014-data.mjs`. Browser coverage: `npm run build && node scripts/editions-browser-check.mjs`.
+
+### Character creation dropdowns
+
+Class, species (race/lineage in 2014), and background are selected from dropdowns using the character's edition catalog. Choose **Custom / homebrew** at the bottom to type another name. Custom classes are explicitly marked in character data and remain intact through saving and JSON export/import. Use manual slots/preparation/proficiency overrides for homebrew mechanics; automatic standard-class starting kits are disabled when creating a custom class. Add its equipment manually after creation.
+
+The 2014 lineage selector imports all 83 entries currently linked in the Wikidot lineage table, including setting-specific lineages and distinct `(UA)` variants. Older incomplete cached lineage lists are repaired from the index at server startup without waiting for the daily refresh. Refresh the browser after updating/restarting the server.
