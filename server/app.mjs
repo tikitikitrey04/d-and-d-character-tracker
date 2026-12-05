@@ -153,6 +153,7 @@ export function createApp({
   };
   registerRecovery(app, db, {
     publicOrigin,
+    secureCookies,
     sendResetEmail,
     recoveryEnabled,
     rateLimit,

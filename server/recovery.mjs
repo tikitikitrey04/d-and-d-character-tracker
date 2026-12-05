@@ -24,15 +24,32 @@ export async function sendRecoveryEmail({ to, url }) {
 export function registerRecovery(
   app,
   db,
-  { publicOrigin, sendResetEmail, recoveryEnabled, rateLimit, audit },
+  {
+    publicOrigin,
+    secureCookies,
+    sendResetEmail,
+    recoveryEnabled,
+    rateLimit,
+    audit,
+  },
 ) {
+  let originAllowed = false;
+  try {
+    const url = new URL(publicOrigin);
+    originAllowed =
+      url.origin === publicOrigin &&
+      !url.username &&
+      !url.password &&
+      (url.protocol === "https:" ||
+        (url.protocol === "http:" && secureCookies === false));
+  } catch {}
   db.exec(`CREATE TABLE IF NOT EXISTS password_resets (
     token TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id),
     password_version TEXT NOT NULL, expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS recovery_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, until INTEGER NOT NULL);`);
   app.post("/api/recovery/request", rateLimit, async (req, res, next) => {
     try {
-      if (!recoveryEnabled || !/^https:\/\//.test(publicOrigin))
+      if (!recoveryEnabled || !originAllowed)
         return res
           .status(503)
           .json({ error: "Password recovery is currently unavailable." });
@@ -99,22 +116,17 @@ export function registerRecovery(
         password.length < 10 ||
         password.length > 128
       )
-        return res
-          .status(400)
-          .json({
-            error:
-              "Use a valid reset link and a password of 10–128 characters.",
-          });
+        return res.status(400).json({
+          error: "Use a valid reset link and a password of 10–128 characters.",
+        });
       const reset = db
         .prepare("SELECT * FROM password_resets WHERE token=? AND expires>?")
         .get(hash(token), Date.now());
       const invalid = () =>
-        res
-          .status(400)
-          .json({
-            error:
-              "This reset link has expired or was already used. Request a new link.",
-          });
+        res.status(400).json({
+          error:
+            "This reset link has expired or was already used. Request a new link.",
+        });
       if (!reset) return invalid();
       const salt = randomBytes(16).toString("hex");
       const derived = await scrypt(password, salt, 64);
