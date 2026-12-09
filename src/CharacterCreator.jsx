@@ -76,8 +76,8 @@ function CreatorForm({ onClose, onCreate, edition, onEdition }) {
     pageHeading.current?.focus();
     if (modalRef.current) modalRef.current.scrollTop = 0;
   }, [page]);
-  const set = (k, v) => {
-    setDraft((c) => ({ ...c, [k]: v }));
+  const set = (k, v, patch = {}) => {
+    setDraft((c) => ({ ...c, [k]: v, ...patch }));
     if (k === "background" && !is2014(draft)) setBoostChoices([]);
     if (k === "species" && is2014(draft)) setBoostChoices([]);
     if (k === "class" || k === "background") {
@@ -88,6 +88,14 @@ function CreatorForm({ onClose, onCreate, edition, onEdition }) {
         choices: Object.fromEntries(
           Object.entries(previous.choices || {}).filter(
             ([key]) => !key.startsWith(prefix),
+          ),
+        ),
+        ...(k === "class" ? { legacyOptions: undefined } : {}),
+        legacyWeapons: Object.fromEntries(
+          Object.entries(previous.legacyWeapons || {}).filter(([key]) =>
+            k === "class"
+              ? key.startsWith("background-")
+              : !key.startsWith("background-"),
           ),
         ),
       }));
@@ -267,12 +275,7 @@ function CreatorForm({ onClose, onCreate, edition, onEdition }) {
                     required
                     maxLength={80}
                     onChange={(value, custom) => {
-                      setDraft((previous) => ({
-                        ...previous,
-                        class: value,
-                        customClass: custom,
-                      }));
-                      setKitSelection({});
+                      set("class", value, { customClass: custom });
                       if (custom) setIncludeStartingKit(false);
                     }}
                   >
