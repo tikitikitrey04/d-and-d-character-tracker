@@ -210,8 +210,15 @@ try {
   );
   assert.equal(otherLogin.status(), 200);
   await page
+    .getByRole("button", { name: "User menu for Robin", exact: true })
+    .click();
+  await page
+    .getByRole("group", { name: "Account options", exact: true })
     .getByRole("button", { name: "Account settings", exact: true })
     .click();
+  await page
+    .getByRole("heading", { name: "Account settings", exact: true })
+    .waitFor();
   await page
     .getByLabel("Current password", { exact: true })
     .fill("adventure-password");
@@ -287,6 +294,9 @@ try {
     .getByRole("button", { name: "Back to characters", exact: true })
     .click();
   await page.setViewportSize({ width: 1440, height: 1050 });
+  await page
+    .getByRole("button", { name: "User menu for Robin", exact: true })
+    .click();
   assert.equal(
     await page.getByRole("button", { name: "Admin logs", exact: true }).count(),
     0,
@@ -295,6 +305,7 @@ try {
     await page.getByRole("button", { name: "Admin bugs", exact: true }).count(),
     0,
   );
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Report a bug", exact: true }).click();
   await page
     .getByLabel("Title", { exact: true })
@@ -331,7 +342,13 @@ try {
   await page
     .getByRole("button", { name: "Back to characters", exact: true })
     .click();
-  await page.getByRole("button", { name: "Admin bugs", exact: true }).click();
+  await page
+    .getByRole("button", { name: /^User menu for Robin(?:, \d+ open bugs)?$/ })
+    .click();
+  await page
+    .getByRole("group", { name: "Account options", exact: true })
+    .getByRole("button", { name: /^Admin bugs(?: \d+ open bugs)?$/ })
+    .click();
   await page
     .getByRole("heading", { name: "Spell cast button is missing", exact: true })
     .waitFor();
@@ -371,8 +388,11 @@ try {
     .getByText("Resolved", { exact: true })
     .waitFor();
   await page
+    .getByRole("button", { name: /^User menu for Robin(?:, \d+ open bugs)?$/ })
+    .click();
+  await page
+    .getByRole("group", { name: "Account options", exact: true })
     .getByRole("button", { name: "Admin logs", exact: true })
-    .first()
     .click();
   await page.getByRole("heading", { name: "Application logs" }).waitFor();
   await page
@@ -1568,7 +1588,9 @@ try {
     }),
   ).toHaveCount(1);
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
-  await page.getByRole("heading", { name: "An adventure awaits." }).waitFor();
+  await page
+    .getByRole("heading", { name: "Welcome back, adventurer.", exact: true })
+    .waitFor();
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
   assert.deepEqual(errors, []);
   console.log(

@@ -2,6 +2,7 @@ import { backgrounds } from "../shared/backgrounds.mjs";
 import assert from "node:assert/strict";
 import express from "express";
 import { resolve } from "node:path";
+import { mkdirSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import { createApp } from "../server/app.mjs";
 
@@ -39,10 +40,17 @@ try {
     .getByLabel("Character name", { exact: true })
     .fill("Autosaved hero");
   const picker = page.getByLabel("Background", { exact: true });
-  assert.equal(await picker.locator("optgroup option").count(), 16);
+  // CatalogChoice exposes a flat list, including catalog and custom options.
+  const expectedBackgrounds = backgrounds.map((entry) => entry.name).sort();
+  const optionNames = await picker.getByRole("option").allTextContents();
+  assert.equal(expectedBackgrounds.length, 16);
+  assert.deepEqual(
+    optionNames.filter((name) => expectedBackgrounds.includes(name)).sort(),
+    expectedBackgrounds,
+  );
   for (const entry of backgrounds) {
     await picker.selectOption(entry.name);
-    const panel = page.locator(".background-picker");
+    const panel = page.locator(".catalog-choice").filter({ has: picker });
     await panel
       .getByText(`Origin feat: ${entry.feat}`, { exact: true })
       .waitFor();
@@ -97,8 +105,9 @@ try {
     ),
     true,
   );
+  mkdirSync("artifacts", { recursive: true });
   await page.screenshot({
-    path: "/tmp/character-keeper-backgrounds.png",
+    path: "artifacts/character-keeper-backgrounds.png",
     fullPage: true,
   });
   assert.deepEqual(errors, []);
