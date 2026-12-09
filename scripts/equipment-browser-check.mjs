@@ -2,6 +2,7 @@ import { equipmentCatalog } from "../shared/equipment.mjs";
 import assert from "node:assert/strict";
 import express from "express";
 import { resolve } from "node:path";
+import { mkdirSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import { createApp } from "../server/app.mjs";
 
@@ -147,7 +148,8 @@ try {
     ),
     true,
   );
-  await picker.screenshot({ path: "/tmp/character-keeper-equipment.png" });
+  mkdirSync("artifacts", { recursive: true });
+  await picker.screenshot({ path: "artifacts/character-keeper-equipment.png" });
   assert.deepEqual(errors, []);
   console.log(
     "Equipment browser checks passed: catalog, categories, search, armor/shield AC, weapon routing, hand limits, ammunition bundles, custom gear, service prices, autosave, reload and mobile layout.",
