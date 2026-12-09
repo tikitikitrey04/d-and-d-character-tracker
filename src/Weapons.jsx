@@ -1,6 +1,8 @@
+import { Field } from "./FormFields.jsx";
+import { signed } from "../shared/character.mjs";
 import { is2014 } from "../shared/editions.mjs";
 import NumberInput from "./NumberInput.jsx";
-import React, { useId, useState } from "react";
+import React, { useState } from "react";
 import { Plus, Sword, Trash2, ChevronRight } from "lucide-react";
 import {
   weaponProperties,
@@ -23,7 +25,6 @@ import WeaponAttribution from "./WeaponAttribution.jsx";
 import { newId } from "../shared/id.mjs";
 import { useRules } from "./Rules.jsx";
 
-const signed = (n) => (n >= 0 ? `+${n}` : String(n));
 const groups = [
   "Simple Melee",
   "Simple Ranged",
@@ -46,19 +47,6 @@ const blank = () => ({
   cost: "",
 });
 
-function Field({ label, children, ...props }) {
-  const id = useId();
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      {children ? (
-        React.cloneElement(children, { id })
-      ) : (
-        <input id={id} {...props} />
-      )}
-    </div>
-  );
-}
 function NumberField({ label, value, onChange, min = 0, max = 9999 }) {
   return (
     <Field label={label}>
