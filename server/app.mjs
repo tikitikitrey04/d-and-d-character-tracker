@@ -438,7 +438,7 @@ export function createApp({
       });
     });
   }
-  app.post("/api/characters", (req, res) => {
+  function validateCharacterPayload(req, res, next) {
     if (
       !validateCharacter(req.body, [
         ...new Set([
@@ -454,6 +454,9 @@ export function createApp({
         error:
           "Some character fields are invalid. Check the values and try again.",
       });
+    next();
+  }
+  app.post("/api/characters", validateCharacterPayload, (req, res) => {
     const id = randomBytes(16).toString("hex"),
       updated = new Date().toISOString();
     const character = normalizeCharacterSlots(req.body);
@@ -470,22 +473,7 @@ export function createApp({
     );
     res.status(201).json({ ...character, id, updated });
   });
-  app.put("/api/characters/:id", (req, res) => {
-    if (
-      !validateCharacter(req.body, [
-        ...new Set([
-          ...(wiki.snapshot(req.body?.edition)?.entries || [])
-            .filter((e) => e.category === "Classes")
-            .map((e) => e.name),
-          ...defaultClasses,
-          ...(req.body?.edition === "5e-2014" ? ["Artificer"] : []),
-        ]),
-      ])
-    )
-      return res.status(400).json({
-        error:
-          "Some character fields are invalid. Check the values and try again.",
-      });
+  app.put("/api/characters/:id", validateCharacterPayload, (req, res) => {
     const updated = new Date().toISOString();
     const character = normalizeCharacterSlots(req.body);
     const previous = db
@@ -500,19 +488,18 @@ export function createApp({
       return res
         .status(409)
         .json({ error: "Restore this character before editing it." });
+    const previousCharacter = JSON.parse(previous.data);
     const preparationError = preparationIncreaseError(
       character,
-      JSON.parse(previous.data),
+      previousCharacter,
     );
     if (preparationError)
       return res.status(400).json({ error: preparationError });
-    if ((JSON.parse(previous.data).edition || "5e-2024") !== character.edition)
-      return res
-        .status(400)
-        .json({
-          error: "A character’s edition cannot be changed after creation.",
-        });
-    const weaponError = weaponChangeError(character, JSON.parse(previous.data));
+    if ((previousCharacter.edition || "5e-2024") !== character.edition)
+      return res.status(400).json({
+        error: "A character’s edition cannot be changed after creation.",
+      });
+    const weaponError = weaponChangeError(character, previousCharacter);
     if (weaponError) return res.status(400).json({ error: weaponError });
     const result = db
       .prepare(
