@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { dirname, resolve, relative } from "node:path";
+import { dirname, resolve, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -38,7 +38,8 @@ function runtimeImports() {
     ))
       pending.push(resolve(dirname(path), specifier));
   }
-  return [...visited].map((path) => relative(root, path));
+  // Compare host-discovered files with the Dockerfile's POSIX paths.
+  return [...visited].map((path) => relative(root, path).split(sep).join("/"));
 }
 function omitted(imports, dockerfile) {
   const copies = runtimeCopies(dockerfile);
@@ -59,7 +60,7 @@ test("Docker runtime copies every local file imported by server entry points", (
   assert.deepEqual(omitted(imports, dockerfile), []);
   // Demonstrate that removing the packaging fix reproduces the regression.
   const missingData = dockerfile.replace(
-    /^COPY .*src\/data\/mechanics-2014\.json.*\n/gm,
+    /^COPY .*src\/data\/mechanics-2014\.json.*\r?\n/gm,
     "",
   );
   assert.deepEqual(omitted(imports, missingData), [
