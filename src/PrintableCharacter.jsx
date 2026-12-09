@@ -2,15 +2,8 @@ import { characterEdition, is2014 } from "../shared/editions.mjs";
 import EquipmentAttribution from "./EquipmentAttribution.jsx";
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
-import {
-  abilities,
-  skills,
-  modifier,
-  proficiency,
-  signed,
-} from "../shared/character.mjs";
+import { abilities, skills, modifier, signed } from "../shared/character.mjs";
 import "./print.css";
-import { characterStats } from "../shared/stats.mjs";
 import SpellAttribution from "./SpellAttribution.jsx";
 import WeaponAttribution from "./WeaponAttribution.jsx";
 import { weaponStats, weaponSummary, weaponKey } from "../shared/weapons.mjs";
@@ -58,10 +51,12 @@ function Prose({ children }) {
   return <div className="print-prose">{children || "Not recorded."}</div>;
 }
 
-export default function PrintableCharacter({ character: c }) {
+export default function PrintableCharacter({
+  character: c,
+  stats,
+  proficiencyBonus: prof,
+}) {
   const preparation = preparationSummary(c);
-  const prof = proficiency(c.level);
-  const stats = characterStats(c);
   useEffect(() => {
     let previousTitle;
     const before = () => {

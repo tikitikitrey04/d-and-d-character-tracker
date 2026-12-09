@@ -62,6 +62,27 @@ test("2024 prepared spell and cantrip limits follow class tables, including Wiza
     );
 });
 
+test("2014 ability-based preparation keeps floors and minimums while 2024 uses tables", () => {
+  for (const [className, ability, score, legacyLimit, modernLimit] of [
+    ["Wizard", 3, 9, 4, 9],
+    ["Cleric", 4, 19, 9, 9],
+    ["Druid", 4, 9, 4, 9],
+    ["Paladin", 5, 19, 6, 6],
+    ["Paladin", 5, 1, 1, 6],
+  ]) {
+    const c = character(className, 5);
+    c.abilities[ability] = score;
+    assert.equal(
+      automaticPreparationLimits({ ...c, edition: "5e-2014" }).prepared,
+      legacyLimit,
+    );
+    assert.equal(
+      automaticPreparationLimits({ ...c, edition: "5e-2024" }).prepared,
+      modernLimit,
+    );
+  }
+});
+
 test("cantrips count as known; prepared leveled spells share one allowance, not one per level", () => {
   const c = character("Wizard", 5, [
     spell("Light", 0, false),

@@ -1,4 +1,5 @@
 import { is2014 } from "./editions.mjs";
+import { modifier } from "./character-math.mjs";
 import { progression2014, knownCaster2014 } from "./legacy2014.mjs";
 // 2024 class tables: SRD 5.2.1 pp.31–78; PHB 2024 casting subclass tables.
 const standard = [
@@ -38,7 +39,7 @@ export function automaticPreparationLimits(c) {
         : ability !== undefined && casting
           ? Math.max(
               1,
-              Math.floor((c.abilities[ability] - 10) / 2) +
+              modifier(c.abilities[ability]) +
                 (["Paladin", "Artificer"].includes(c.class)
                   ? Math.floor(c.level / 2)
                   : c.level),
