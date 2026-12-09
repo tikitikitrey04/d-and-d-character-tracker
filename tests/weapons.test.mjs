@@ -74,6 +74,33 @@ test("class proficiency, finesse, ability and magic overrides update attack and 
   assert.equal(stats.damageBonus, 9);
   assert.equal(stats.damageDice, "1d10");
 });
+test("finesse ties and untrained mastery DC preserve both editions' bonuses", () => {
+  for (const edition of ["5e-2014", "5e-2024"]) {
+    const c = {
+      ...character("Wizard"),
+      edition,
+      abilities: [12, 13, 10, 10, 10, 8],
+    };
+    const dagger = weapon("Dagger"),
+      longsword = weapon("Longsword");
+    assert.equal(weaponStats(c, dagger).ability, 0);
+    c.abilities[1] = 14;
+    assert.equal(weaponStats(c, dagger).ability, 1);
+    assert.equal(weaponStats(c, dagger).attackBonus, 5);
+    assert.equal(weaponStats(c, dagger).damageBonus, 2);
+    const untrained = weaponStats(c, longsword);
+    assert.equal(untrained.proficient, false);
+    assert.equal(untrained.attackBonus, 1);
+    assert.equal(untrained.masteryDC, 12);
+    const trained = weaponStats(c, { ...longsword, proficiency: "yes" });
+    assert.equal(trained.attackBonus, 4);
+    assert.equal(trained.masteryDC, 12);
+    const override = weaponStats(c, { ...longsword, ability: "5" });
+    assert.equal(override.attackBonus, -1);
+    assert.equal(override.masteryDC, 10);
+  }
+});
+
 test("masteries follow level and count weapon kinds, hand limits include shields and two-handed grips", () => {
   assert.deepEqual(
     [1, 4, 10, 16, 20].map((level) =>

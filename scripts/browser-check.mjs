@@ -1304,6 +1304,71 @@ try {
     path: "artifacts/character-mobile.png",
     fullPage: true,
   });
+  // The print view must use live derived values before autosave commits them.
+  await saveCharacter(page);
+  const livePrint = page.locator(".character-print-root");
+  const originalProficiency = await livePrint
+    .locator(".print-level strong")
+    .textContent();
+  const dexterity = page.getByLabel("Dexterity score", { exact: true });
+  const originalDexterity = Number(await dexterity.inputValue());
+  await page.getByRole("button", { name: "Features", exact: true }).click();
+  const levelField = page.getByLabel("Level", { exact: true });
+  const originalLevel = Number(await levelField.inputValue());
+  await page.clock.install({ time: new Date("2026-01-01T12:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T12:00:01Z"));
+  await levelField.fill(
+    String(originalLevel <= 16 ? originalLevel + 4 : originalLevel - 4),
+  );
+  await levelField.press("Tab");
+  await page.getByRole("button", { name: "Overview", exact: true }).click();
+  await dexterity.fill(
+    String(
+      originalDexterity <= 28 ? originalDexterity + 2 : originalDexterity - 2,
+    ),
+  );
+  await dexterity.press("Tab");
+  const printedStat = (label) =>
+    livePrint
+      .locator(".print-combat > div")
+      .filter({ has: page.getByText(label, { exact: true }) })
+      .locator("strong")
+      .textContent();
+  assert.equal(
+    await printedStat("Armor class"),
+    await page.getByLabel("Armor class", { exact: true }).inputValue(),
+  );
+  assert.equal(
+    await printedStat("Initiative"),
+    await page.locator(".roll-stat .big-stat").textContent(),
+  );
+  assert.equal(
+    await printedStat("Passive Perception"),
+    await page.locator(".passive strong").textContent(),
+  );
+  const liveProficiency = (
+    await page.locator(".sheet-columns .panel-title .pill").textContent()
+  ).replace(" proficiency", "");
+  assert.equal(
+    await livePrint.locator(".print-level strong").textContent(),
+    liveProficiency,
+  );
+  assert.notEqual(liveProficiency, originalProficiency);
+  const unchangedStored = JSON.parse(
+    db
+      .prepare(
+        "SELECT data FROM characters WHERE json_extract(data, '$.name') = ?",
+      )
+      .get("Mira Ashfall").data,
+  );
+  assert.equal(unchangedStored.level, originalLevel);
+  assert.equal(unchangedStored.abilities[1], originalDexterity);
+  await dexterity.fill(String(originalDexterity));
+  await dexterity.press("Tab");
+  await page.getByRole("button", { name: "Features", exact: true }).click();
+  await levelField.fill(String(originalLevel));
+  await levelField.press("Tab");
+  await page.clock.resume();
   // PDF export includes unsaved edits and all tabs, without app controls.
   await page.getByRole("button", { name: "Journal", exact: true }).click();
   const exportNotes =

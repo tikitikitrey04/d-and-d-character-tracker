@@ -541,7 +541,7 @@ function SheetContent({ character, onSave, onBack, onDelete, onArchive }) {
   }
   return (
     <>
-      <PrintableCharacter character={c} />
+      <PrintableCharacter character={c} stats={stats} proficiencyBonus={prof} />
       <div className="page-top">
         <button className="text-button" onClick={back}>
           <ArrowLeft size={15} /> My characters

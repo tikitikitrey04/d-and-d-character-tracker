@@ -1,4 +1,5 @@
 import { is2014 } from "./editions.mjs";
+import { modifier, proficiency } from "./character-math.mjs";
 import { weaponProperties, masteryDescriptions } from "./weapon-catalog.mjs";
 
 export const validDamage = (value) =>
@@ -159,26 +160,26 @@ export function weaponChangeError(next, previous) {
   return "";
 }
 export function weaponStats(c, w, twoHanded = false) {
-  const mod = (i) => Math.floor((c.abilities[i] - 10) / 2);
   const ability =
     w.ability !== "auto"
       ? Number(w.ability)
       : w.properties.includes("Finesse")
-        ? mod(1) > mod(0)
+        ? modifier(c.abilities[1]) > modifier(c.abilities[0])
           ? 1
           : 0
         : w.kind === "Ranged"
           ? 1
           : 0;
-  const abilityBonus = mod(ability),
-    prof = weaponProficient(c, w) ? 2 + Math.floor((c.level - 1) / 4) : 0;
+  const abilityBonus = modifier(c.abilities[ability]),
+    proficiencyBonus = proficiency(c.level),
+    prof = weaponProficient(c, w) ? proficiencyBonus : 0;
   return {
     ability,
     proficient: !!prof,
     attackBonus: abilityBonus + prof + w.magicBonus + w.attackAdjustment,
     damageBonus: abilityBonus + w.magicBonus + w.damageAdjustment,
     damageDice: twoHanded && w.versatileDice ? w.versatileDice : w.damageDice,
-    masteryDC: 8 + abilityBonus + 2 + Math.floor((c.level - 1) / 4),
+    masteryDC: 8 + abilityBonus + proficiencyBonus,
   };
 }
 export function weaponModes(w) {

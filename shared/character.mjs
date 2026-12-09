@@ -43,9 +43,8 @@ export const skills = [
   ["Stealth", 1],
   ["Survival", 4],
 ];
-export const modifier = (score) => Math.floor((score - 10) / 2);
+export { modifier, proficiency } from "./character-math.mjs";
 export const signed = (value) => (value >= 0 ? `+${value}` : `${value}`);
-export const proficiency = (level) => 2 + Math.floor((level - 1) / 4);
 export function blankCharacter() {
   return {
     name: "",
