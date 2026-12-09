@@ -22,6 +22,9 @@ try {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`http://127.0.0.1:${server.address().port}`);
+  await page
+    .getByRole("button", { name: "Create account", exact: true })
+    .click();
   await page.getByLabel("Your name").fill("Autosave player");
   await page.getByLabel("Email address").fill("autosave@example.com");
   await page

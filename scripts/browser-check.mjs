@@ -149,6 +149,9 @@ try {
     () => document.documentElement.dataset.theme === "dark",
   );
   await privateContext.close();
+  await page
+    .getByRole("button", { name: "Create account", exact: true })
+    .click();
   await page.getByLabel("Your name").fill("Robin");
   await page.getByLabel("Email address").fill("robin@example.com");
   await page.getByLabel("Password", { exact: true }).fill("adventure-password");
