@@ -200,7 +200,6 @@ export default function PrintableCharacter({ character: c }) {
           ]}
           rows={(c.weapons || []).map((w) => {
             const stats = weaponStats(c, w);
-            const signed = (n) => (n >= 0 ? `+${n}` : String(n));
             const mastered = (c.weapons || []).some(
               (other) => other.mastered && weaponKey(other) === weaponKey(w),
             );
